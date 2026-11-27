@@ -32,6 +32,7 @@ function genericBuild(source) {
     .replace(/^await copyFile\(resolve\(root, 'src\/assets\/fish\.svg'\)[^\n]*\n/m, '')
     .replace(/^const currentAge = \(\) => \{[\s\S]*?^\};/m, "const currentAge = () => '';")
     .replace(/^const heroHeadline = [^\n]+;/m, 'const heroHeadline = escape;')
+    .replace(/^const withWordmark = [^\n]+;/m, 'const withWordmark = escape;')
     .replace('const values = {\n', 'const values = {\n' + metaDescription + '\n')
     .replace('const translations = {};', englishFromContent + '\nconst translations = {};')
     .replace("html.replace('</body>', `<script>", "html.replace('</body>', () => `<script>")
@@ -58,6 +59,7 @@ function genericApp(source) {
 // --- counter are stripped; everything structural stays.
 function genericIndexHtml(source) {
   let html = source.replace(/\r\n/g, '\n');
+  html = html.replace(' data-clay-bookmarks', '');
   html = html.replace(/<style>\s*\/\* Simple front-end key gate[\s\S]*?<\/style>\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-mascots\.css">\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-dialogue\.css">\n?/, '');

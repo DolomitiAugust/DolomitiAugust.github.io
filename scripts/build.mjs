@@ -24,6 +24,7 @@ const skillOrder = ['python','pytorch','numpy','huggingface','transformers','lan
 const orderedSkills = [...allSkills].sort((a,b) => skillOrder.indexOf(a.badge)-skillOrder.indexOf(b.badge));
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const paragraphs = value => escape(value).replace(/&lt;br\s*\/?&gt;/g, '<br>');
+const withWordmark = value => escape(value).replaceAll('Gofish', '<bdi class="signature-name" dir="ltr">Gof<span class="signature-i">i</span>sh</bdi>');
 const heroHeadline = value => escape(value).replace(/\b(LLMs?|Agents?)\b/g, '<bdi class="research-name" dir="ltr" lang="en">$1</bdi>');
 const currentAge = () => {
   const today = new Date();
@@ -77,7 +78,7 @@ for (const key of ['github', 'linkedin', 'siteUrl']) {
 
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
-const renderAbout = items => items.map(text => `<p>${escape(text)}</p>`).join('\n');
+const renderAbout = items => items.map(text => `<p>${withWordmark(text)}</p>`).join('\n');
 const renderResearch = (items, strings) => items.map(item => {
   const key = escape(item.className);
   const details = item.details;
@@ -138,6 +139,7 @@ const values = {
   gateAssets: await buildGateAssets(root),
   ...assetVersions,
   fishMark: fishMark(),
+  wordmark: withWordmark(data.name),
   ...Object.fromEntries(['external','down','chevron','moon','sun','menu','close','mail'].map(name => ['control' + name[0].toUpperCase() + name.slice(1) + 'Icon', controlIcon(name)])),
   illustrationLibrary: illustrationSprite() + skillIllustrationSprite() + uiIllustrationSprite(),
   externalIcon: uiIcon('external'),

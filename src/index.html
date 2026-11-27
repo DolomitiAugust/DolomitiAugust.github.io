@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-clay-bookmarks>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -344,7 +344,7 @@
   <header class="site-header paper-surface" inert>
     <div class="fb-paper" aria-hidden="true"></div>
     <div class="header-inner wrap">
-      <a class="brand" href="#home" aria-label="Gofish home" data-i18n-aria="brandHome"><img src="./assets/photos/header-mascot.webp" alt="Gofish avatar" width="38" height="38"><span class="brand-wordmark">{{name}}<span class="brand-dot">.</span></span></a>
+      <a class="brand" href="#home" aria-label="Gofish home" data-i18n-aria="brandHome"><img src="./assets/photos/header-mascot.webp" alt="Gofish avatar" width="38" height="38"><span class="brand-wordmark">{{wordmark}}<span class="brand-dot">.</span></span></a>
       <nav class="desktop-nav" aria-label="Main navigation">
         <a href="#about"><span data-i18n="navAbout">About</span></a><a href="#research"><span data-i18n="navResearch">Research</span></a><a href="#education"><span data-i18n="navEducation">Education</span></a><a href="#life"><span data-i18n="navLife">Life</span></a>
       </nav>
@@ -365,7 +365,7 @@
   <main id="main" inert>
     <section class="hero wrap" id="home" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title"><span class="hello" data-i18n="heroHello">Hi, I'm</span><span class="name">{{name}}<span class="accent">.</span></span></h1>
+        <h1 id="hero-title"><span class="hello" data-i18n="heroHello">Hi, I'm</span><span class="name">{{wordmark}}<span class="accent">.</span></span></h1>
         <p class="hero-headline" data-i18n="headline">{{headline}}</p>
         <p class="hero-description" data-i18n="intro">{{intro}}</p>
         <div class="hero-actions"><a class="action-link action-primary" href="#research"><span data-i18n="heroCtaExplore">Explore my interests</span> {{controlDownIcon}}</a><a class="action-link action-secondary" href="#life"><span data-i18n="heroCtaLife">See my life</span> {{controlDownIcon}}</a></div>
@@ -399,7 +399,7 @@
     <div class="page-end paper-surface">
       <div class="fb-paper" aria-hidden="true"></div>
       <section class="closing wrap" aria-labelledby="closing-title"><h2 id="closing-title" data-i18n="closing">{{closing}}</h2><p data-i18n="closingText">{{closingText}}</p></section>
-      <footer class="wrap site-footer" role="contentinfo"><span class="footer-signature">{{fishMark}}<span>© <span id="year">2026</span> {{name}}<span class="footer-separator">/</span><span data-i18n="footerTag">Stay curious, keep exploring.</span></span></span><span class="visit-stats"><span id="busuanzi_container_site_pv" class="visit-stat"><span data-i18n="statsViews">Total visits</span> <span id="busuanzi_value_site_pv" class="visit-value"></span></span><span id="busuanzi_container_site_uv" class="visit-stat"><span class="visit-sep" aria-hidden="true">&middot;</span> <span data-i18n="statsVisitors">Visitors</span> <span id="busuanzi_value_site_uv" class="visit-value"></span></span></span><span><span data-i18n="footerUpdated">Updated</span> {{updated}} <a href="#home" aria-label="Back to top" data-i18n-aria="backToTop"><span data-i18n="backToTop">Back to top</span> {{upIcon}}</a></span>{{socialLinks}}</footer>
+      <footer class="wrap site-footer" role="contentinfo"><span class="footer-signature">{{fishMark}}<span>© <span id="year">2026</span> {{wordmark}}<span class="footer-separator">/</span><span data-i18n="footerTag">Stay curious, keep exploring.</span></span></span><span class="visit-stats"><span id="busuanzi_container_site_pv" class="visit-stat"><span data-i18n="statsViews">Total visits</span> <span id="busuanzi_value_site_pv" class="visit-value"></span></span><span id="busuanzi_container_site_uv" class="visit-stat"><span class="visit-sep" aria-hidden="true">&middot;</span> <span data-i18n="statsVisitors">Visitors</span> <span id="busuanzi_value_site_uv" class="visit-value"></span></span></span><span><span data-i18n="footerUpdated">Updated</span> {{updated}} <a href="#home" aria-label="Back to top" data-i18n-aria="backToTop"><span data-i18n="backToTop">Back to top</span> {{upIcon}}</a></span>{{socialLinks}}</footer>
     </div>
   </main>
   <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title"><div class="lightbox-toolbar"><span id="lightbox-count" aria-live="polite"></span><button type="button" class="icon-button" id="lightbox-close" aria-label="Close photo" data-i18n-aria="lightboxClose">{{closeIcon}}</button></div><div class="lightbox-stage"><button type="button" class="icon-button lightbox-prev" id="lightbox-prev" aria-label="Previous photo" data-i18n-aria="lightboxPrev">{{leftIcon}}</button><div class="lightbox-visual" role="img" aria-label=""><img id="lightbox-preview" alt="" aria-hidden="true" decoding="async"><img id="lightbox-image" alt="" aria-hidden="true" decoding="async" hidden></div><button type="button" class="icon-button lightbox-next" id="lightbox-next" aria-label="Next photo" data-i18n-aria="lightboxNext">{{rightIcon}}</button></div><div class="lightbox-caption"><h2 id="lightbox-title"></h2><p id="lightbox-description"></p></div></dialog>

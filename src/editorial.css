@@ -376,6 +376,10 @@ body{font-size:18px;line-height:1.8}
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;padding-block:80px 92px}
 .hello{font-size:16px;margin-bottom:14px}
 .name{font-size:clamp(82px,7.3vw,108px);letter-spacing:-.035em;line-height:1.04}
+.signature-name{font:inherit;letter-spacing:inherit;white-space:nowrap;font-variant-ligatures:none}
+.signature-i{margin-inline-start:.045em}
+.brand-wordmark .signature-i{margin-inline-start:.075em}
+.name .signature-i{margin-inline-start:.085em}
 .hero-headline{font-size:clamp(25px,2.1vw,30px);font-weight:400;line-height:1.4;max-width:28ch;margin-top:26px}
 .hero-description{font-size:18px;line-height:1.75;max-width:40ch;color:var(--muted)}
 .hero-actions{gap:10px;margin-top:28px;align-items:center}

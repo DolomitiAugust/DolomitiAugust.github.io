@@ -14,6 +14,8 @@ The header and page ending frame the reading area with a contrasting paper tone:
 
 On desktop, my name and research interests sit to the left of a photo of me in the mountains. I set my name in a serif face at 82–108px and the introduction at 18px. There’s 80px of space above this opening and 92px below it, giving it room before the next section begins. The content area is up to 1120px wide, but the text in the About section runs to about 58ch, roughly the width of 62 zeroes. I leave 56px between the two research cards and keep each caption close to its photo. The spacing helps readers see what belongs together. [Typography and layout](src/editorial.css)
 
+The first link on the page is a clay-colored bookmark with a fine rule between its label and arrow. The link to everyday life has a simple underline. In my name, a little extra space between the `f` and `i` separates the dot from the hook of the `f`. The adjustment is smaller in the header, introduction and footer.
+
 ## Room for research and daily life
 
 Each research card starts with a question you could put in your own words. An expandable note explains how I might test it and what I’d measure. If I remove the middle bun from a Big Mac, how much of the change comes from having less bread, and how much from where the bread sat? Describing a comparison with the same amount taken from the outer buns says more about my thinking than the label “ablation study” could on its own. It’s still an idea for an experiment, so the card stops at the plan.
