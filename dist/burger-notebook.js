@@ -38,7 +38,7 @@
       predict: '同样少了面包，第一口会一样吗？',
       hypothesis: '如果面包和肉的比例主导风味，两份等重删减的样品可能尝起来很接近。如果中片能托住夹料，保留它的那份可能更稳，也可能更容易被认成巨无霸。哪一份更好吃，要另问。',
       test: '模型先看截面，人再尝第一口',
-      model: '试吃前，我会把食材说明、称量记录和同角度拍的截面照片交给多模态语言模型（LLM），请它预测风味、辨识度和稳定性，说明依据和拿不准之处。我会先存下回答，再让人试吃。',
+      model: '试吃前，我会把食材说明、称量记录和同角度拍的截面照片交给多模态语言模型（LLM），请它预测哪份尝着最像原版、哪份最容易被人认出、哪份夹料最容易滑动，写下理由和拿不准之处。先封存回答，再看只凭这些材料，模型能预判哪些入口后的差异。',
       tasting: '样品会用无品牌包装、随机编号并打乱上样顺序。试吃者会先在不知道菜名时辨认；之后再尝标明的原版作风味参照。各组从制作到试吃的时间尽量一致。',
       noteAlt: '封好的预测、素纸包裹的试吃样品和一张空白记录单摆在一起。',
       metrics: [
@@ -80,7 +80,7 @@
       predict: 'Same weight removed, same first bite?',
       hypothesis: 'If the bread-to-meat ratio drives flavour, the two reduced versions may taste much alike. If the middle slice supports the fillings, the version that keeps it may slip less. Its familiar layers might also make it easier to identify. People may still prefer the other one.',
       test: 'The model sees the cross-section. The taster gets a bite.',
-      model: 'Before the tasting, I will give a multimodal language model (LLM) the ingredient descriptions, weights and cross-sections photographed from the same angle. I will save its predictions for flavour, identity and stability, along with its reasons and uncertainties.',
+      model: 'Before the tasting, I will give a multimodal language model (LLM) the ingredient descriptions, weights and cross-sections photographed from the same angle. I will ask which sample will taste most like the original, which people will recognise, and which will slip. I will save its reasons and uncertainties before anyone tastes, to see what a recipe and a photograph let it anticipate.',
       tasting: 'Samples will be served in plain wrappers, with random codes and in shuffled order. Tasters will identify them before hearing the product name. A labelled original will then serve as the flavour reference. I will match the time from preparation to tasting as closely as possible.',
       noteAlt: 'A sealed prediction, a plain sample wrapper and an unfilled tasting sheet.',
       metrics: [
