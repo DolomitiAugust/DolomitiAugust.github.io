@@ -45,7 +45,7 @@
     {
       "title": "Is the middle bun a redundant token?",
       "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-      "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+      "description": "Pull out the middle bun and the two patties sit closer together. If we kept that layer and shaved the same weight from the outer buns, would a bite taste the same?",
       "tags": [
         "Context compression",
         "Ablation studies",

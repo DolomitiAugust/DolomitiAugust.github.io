@@ -18,7 +18,8 @@ const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 const pageAssets = [
   ['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'],
   ['appVersion', 'app.js'], ['triptychStyleVersion', 'triptych.css'], ['triptychScriptVersion', 'triptych.js'],
-  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js']
+  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js'],
+  ['bunStudyStyleVersion', 'bun-study.css'], ['bunStudyScriptVersion', 'bun-study.js']
 ].filter(([key]) => template.includes('{{' + key + '}}'));
 const assetVersions = Object.fromEntries(await Promise.all(pageAssets.map(async ([key, file]) =>
   [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)]

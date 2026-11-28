@@ -168,7 +168,7 @@
           {
             "title": "Is the middle bun a redundant token?",
             "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-            "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+            "description": "Pull out the middle bun and the two patties sit closer together. If we kept that layer and shaved the same weight from the outer buns, would a bite taste the same?",
             "tags": [
               "Context compression",
               "Ablation studies",
@@ -404,7 +404,7 @@
           {
             "title": "中间面包是冗余 Token 吗？",
             "subtitle": "麦当劳巨无霸 · LLM 与结构化消融",
-            "description": "少一片面包，麦当劳的巨无霸还是巨无霸吗？我想借用上下文压缩与消融实验的思路，研究中层面包的作用究竟来自用量还是位置，并检验 LLM 能否预测删减后的风味与结构变化。",
+            "description": "抽出中片，两块肉饼靠近了。如果保留中片，只从外层削去同样重的面包，咬起来会一样吗？",
             "tags": [
               "上下文压缩",
               "消融实验",
