@@ -168,7 +168,7 @@
           {
             "title": "Is the middle bun a redundant token?",
             "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-            "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+            "description": "Take out the middle slice and a Big Mac loses bread as well as an interface. I want to compare that cut with the same weight shaved from the inner faces of the outer buns.",
             "tags": [
               "Context compression",
               "Ablation studies",
@@ -176,8 +176,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
-              "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
+              "approach": "Keep an intact reference. Remove the middle slice and close one burger. In another, keep the middle and shave the inner top and bottom faces until the combined shavings weigh as much as the removed slice. Hold the fillings and their order constant.",
+              "evaluation": "Record model predictions from ingredients and cross-section photographs before tasting. Compare them with four separate judgments from coded samples in randomized order: flavor similarity, recognizability, stability and personal preference. No tasting results are available yet."
             }
           }
         ],
@@ -404,7 +404,7 @@
           {
             "title": "中间面包是冗余 Token 吗？",
             "subtitle": "麦当劳巨无霸 · LLM 与结构化消融",
-            "description": "少一片面包，麦当劳的巨无霸还是巨无霸吗？我想借用上下文压缩与消融实验的思路，研究中层面包的作用究竟来自用量还是位置，并检验 LLM 能否预测删减后的风味与结构变化。",
+            "description": "拿掉中片，巨无霸少了面包，也少了一层分隔。我想用原版作参照，和从顶盖、底托内侧削去等重面包的做法比较。",
             "tags": [
               "上下文压缩",
               "消融实验",
@@ -412,8 +412,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "比较原版、删除中层、外层等量减面包和层序调整，区分用量与位置的作用。让 LLM 根据食材说明与截面图，在试吃前预测各版本的表现。",
-              "evaluation": "分别记录风味相似度、巨无霸辨识度、结构稳定性和个人偏好，再与模型预测对照。更好吃与更像原版，作为两个独立目标评价。"
+              "approach": "一份抽掉整片中层再合拢，另一份保留中层，从顶盖和底托内侧削薄，称到两份削屑合重等于中片。两组肉饼和夹料的量与顺序相同。",
+              "evaluation": "先让模型看食材说明和实物截面图，封存预测，再将样品编码、随机呈样。分别评价风味相似度、巨无霸辨识度、结构稳定性和个人喜好。目前尚未试吃。"
             }
           }
         ],
@@ -648,7 +648,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparer l’original, le retrait du pain central, une réduction équivalente des pains extérieurs et des couches réordonnées. Faire prédire les résultats au LLM à partir des ingrédients et de vues en coupe avant dégustation.",
+              "approach": "Comparer l’original, le retrait du pain central, une réduction équivalente sur les faces internes des pains extérieurs. Faire prédire les résultats au LLM à partir des ingrédients et de vues en coupe avant dégustation.",
               "evaluation": "Évaluer séparément la similitude du goût, l’identité Big Mac, la stabilité et les préférences, puis les confronter aux prédictions. Un meilleur goût ne signifie pas forcément une meilleure fidélité à l’original."
             }
           }
@@ -884,7 +884,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Original, Entfernen der Mitte, gleiche Brotreduktion außen und geänderte Schichtenfolge vergleichen. Ein LLM sagt anhand von Zutaten und Querschnittsbildern vor der Verkostung die Ergebnisse voraus.",
+              "approach": "Original, Entfernen der Mitte, gleiche Brotreduktion außen vergleichen. Ein LLM sagt anhand von Zutaten und Querschnittsbildern vor der Verkostung die Ergebnisse voraus.",
               "evaluation": "Geschmacksähnlichkeit, Big-Mac-Identität, Stabilität und persönliche Vorlieben getrennt bewerten und mit den Vorhersagen vergleichen. Besserer Geschmack und größere Originaltreue sind unterschiedliche Ziele."
             }
           }
@@ -1120,7 +1120,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparar el original, quitar el pan central, reducir la misma cantidad de pan exterior y reordenar capas. Pedir predicciones al LLM a partir de ingredientes e imágenes de corte antes de probarlos.",
+              "approach": "Comparar el original, quitar el pan central, reducir la misma cantidad de pan exterior. Pedir predicciones al LLM a partir de ingredientes e imágenes de corte antes de probarlos.",
               "evaluation": "Evaluar por separado similitud de sabor, identidad Big Mac, estabilidad y preferencia personal, y contrastarlas con las predicciones. Saber mejor y parecerse más al original son objetivos distintos."
             }
           }
@@ -1356,7 +1356,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "مقارنة الأصل، وحذف الخبز الأوسط، وتقليل المقدار نفسه من الخبز الخارجي، وتغيير ترتيب الطبقات. طلب تنبؤات النموذج من وصف المكونات وصور المقطع قبل التذوق.",
+              "approach": "مقارنة الأصل، وحذف الخبز الأوسط، وتقليل المقدار نفسه من الخبز الخارجي. طلب تنبؤات النموذج من وصف المكونات وصور المقطع قبل التذوق.",
               "evaluation": "تقييم تشابه النكهة وهوية بيغ ماك والثبات والتفضيل الشخصي كل على حدة، ثم مقارنتها بالتنبؤات. الطعم الأفضل والتشابه مع الأصل هدفان مستقلان."
             }
           }
@@ -1592,7 +1592,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "原版、中段の除去、上下のバンズから同量を減らした版、層の順序を変えた版を比較します。試食前に、材料の説明と断面画像からLLMに結果を予測させます。",
+              "approach": "原版、中段の除去、上下のバンズの内側から同じ重量を削った版を比較します。試食前に、材料の説明と断面画像からLLMに結果を予測させます。",
               "evaluation": "味の類似度、ビッグマックらしさ、構造の安定性、個人の好みを別々に評価し、予測と照合します。よりおいしいことと、原版に近いことは独立した目標として扱います。"
             }
           }
@@ -1828,7 +1828,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "원본, 가운데 빵 제거, 바깥 빵에서 같은 양 제거, 층 순서 변경을 비교합니다. 시식 전에 재료 설명과 단면 사진으로 LLM의 예측을 받습니다.",
+              "approach": "원본, 가운데 빵 제거, 위아래 빵 안쪽에서 같은 무게만큼 덜어낸 경우을 비교합니다. 시식 전에 재료 설명과 단면 사진으로 LLM의 예측을 받습니다.",
               "evaluation": "맛의 유사성, 빅맥다운 느낌, 구조 안정성, 개인 선호를 각각 기록해 예측과 비교합니다. 더 맛있는 것과 원본에 더 가까운 것은 별개의 목표로 평가합니다."
             }
           }
@@ -2064,7 +2064,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Сравнить оригинал, удаление средней булочки, равное уменьшение внешних булочек и перестановку слоёв. До дегустации получить прогнозы LLM по описаниям ингредиентов и фотографиям разреза.",
+              "approach": "Сравнить оригинал, удаление средней булочки, равное уменьшение внешних булочек. До дегустации получить прогнозы LLM по описаниям ингредиентов и фотографиям разреза.",
               "evaluation": "Отдельно оценить сходство вкуса, узнаваемость Биг Мака, устойчивость и личные предпочтения, затем сопоставить с прогнозами. Более вкусный и более похожий на оригинал — разные цели."
             }
           }
@@ -2300,7 +2300,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Confrontare l’originale, la rimozione del pane centrale, una riduzione equivalente dei pani esterni e strati riordinati. Chiedere al LLM previsioni basate su ingredienti e immagini in sezione prima dell’assaggio.",
+              "approach": "Confrontare l’originale, la rimozione del pane centrale, una riduzione equivalente dei pani esterni. Chiedere al LLM previsioni basate su ingredienti e immagini in sezione prima dell’assaggio.",
               "evaluation": "Valutare separatamente somiglianza del gusto, identità Big Mac, stabilità e preferenza personale, poi confrontarle con le previsioni. Un gusto migliore e una maggiore fedeltà all’originale sono obiettivi distinti."
             }
           }
@@ -2536,7 +2536,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparar o original, a remoção do pão central, uma redução igual nos pães exteriores e camadas reordenadas. Pedir previsões ao LLM com base nos ingredientes e em imagens de corte antes da prova.",
+              "approach": "Comparar o original, a remoção do pão central, uma redução igual nos pães exteriores. Pedir previsões ao LLM com base nos ingredientes e em imagens de corte antes da prova.",
               "evaluation": "Avaliar separadamente semelhança do sabor, identidade Big Mac, estabilidade e preferência pessoal, comparando com as previsões. Melhor sabor e maior fidelidade ao original são objetivos diferentes."
             }
           }
@@ -2772,7 +2772,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "मूल रूप, बीच का बन हटाना, बाहरी बन से उतनी ही मात्रा घटाना और परतों का क्रम बदलना—इनकी तुलना करें। चखने से पहले सामग्री के विवरण और कटे हुए हिस्से की तस्वीरों से LLM के अनुमान लें।",
+              "approach": "मूल रूप, बीच का बन हटाना, बाहरी बन से उतनी ही मात्रा घटाना—इनकी तुलना करें। चखने से पहले सामग्री के विवरण और कटे हुए हिस्से की तस्वीरों से LLM के अनुमान लें।",
               "evaluation": "स्वाद की समानता, बिग मैक की पहचान, संरचना की स्थिरता और निजी पसंद को अलग-अलग आँकें, फिर अनुमानों से तुलना करें। बेहतर स्वाद और मूल जैसा होना अलग लक्ष्य हैं।"
             }
           }
@@ -3008,7 +3008,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "اصل، درمیانی بن ہٹانے، بیرونی بن سے اتنی ہی مقدار گھٹانے اور تہوں کی ترتیب بدلنے کا موازنہ کریں۔ چکھنے سے پہلے اجزا کی تفصیل اور اندرونی مقطع کی تصاویر سے LLM کی پیش گوئیاں لیں۔",
+              "approach": "اصل، درمیانی بن ہٹانے، بیرونی بن سے اتنی ہی مقدار گھٹانے کا موازنہ کریں۔ چکھنے سے پہلے اجزا کی تفصیل اور اندرونی مقطع کی تصاویر سے LLM کی پیش گوئیاں لیں۔",
               "evaluation": "ذائقے کی مماثلت، بگ میک کی شناخت، ساختی استحکام اور ذاتی پسند الگ جانچیں، پھر پیش گوئیوں سے موازنہ کریں۔ بہتر ذائقہ اور اصل سے زیادہ مماثلت الگ مقاصد ہیں۔"
             }
           }
@@ -3244,7 +3244,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "মূল সংস্করণ, মাঝের বান বাদ দেওয়া, বাইরের বান থেকে সমান পরিমাণ কমানো এবং স্তরের ক্রম বদলানোর তুলনা করব। চেখে দেখার আগে উপকরণের বিবরণ ও ভেতরের কাটাছবি থেকে LLM-এর অনুমান নেব।",
+              "approach": "মূল সংস্করণ, মাঝের বান বাদ দেওয়া, বাইরের বান থেকে সমান পরিমাণ কমানোর তুলনা করব। চেখে দেখার আগে উপকরণের বিবরণ ও ভেতরের কাটাছবি থেকে LLM-এর অনুমান নেব।",
               "evaluation": "স্বাদের মিল, বিগ ম্যাকের পরিচিতি, কাঠামোর স্থিতিশীলতা ও ব্যক্তিগত পছন্দ আলাদা মেপে অনুমানের সঙ্গে তুলনা করব। বেশি সুস্বাদু হওয়া আর মূলের মতো থাকা আলাদা লক্ষ্য।"
             }
           }

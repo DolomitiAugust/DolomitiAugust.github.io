@@ -14,4 +14,6 @@ dist/assets/fonts/ 下的 Anthropic 字体按该目录 Anthropic-FONTS.md 中记
 
 dist/assets/fonts/noto-serif-sc-subset.woff2 是 Noto Serif SC 的子集，© The Noto Project Authors，SIL OFL 1.1。许可证在 dist/assets/fonts/Noto-Serif-SC-OFL.txt。研究插图使用的 dist/assets/research/lick-study/study-serif-zh.woff2 也是该字体的子集，沿用同一许可证。这两份子集仅用于主站。
 
+汉堡研究的两张彩铅插画由图像生成工具为这份研究设想绘制，保存在 dist/assets/research/bun-notebook/。插画与可操作截面用于说明计划，不是实物照片或称重记录。
+
 技能标签中的软件名称、标记和商标仍归各自权利人。这里的手绘表现用于识别相应工具，不表示这些项目支持或认可本站。

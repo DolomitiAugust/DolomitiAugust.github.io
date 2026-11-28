@@ -45,15 +45,15 @@
     {
       "title": "Is the middle bun a redundant token?",
       "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-      "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+      "description": "Take out the middle slice and a Big Mac loses bread as well as an interface. I want to compare that cut with the same weight shaved from the inner faces of the outer buns.",
       "tags": [
         "Context compression",
         "Ablation studies",
         "Multimodal evaluation"
       ],
       "details": {
-        "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
-        "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
+        "approach": "Keep an intact reference. Remove the middle slice and close one burger. In another, keep the middle and shave the inner top and bottom faces until the combined shavings weigh as much as the removed slice. Hold the fillings and their order constant.",
+        "evaluation": "Record model predictions from ingredients and cross-section photographs before tasting. Compare them with four separate judgments from coded samples in randomized order: flavor similarity, recognizability, stability and personal preference. No tasting results are available yet."
       },
       "className": "burger"
     }
