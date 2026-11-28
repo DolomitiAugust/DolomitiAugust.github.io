@@ -10,8 +10,8 @@ const text = {
       ['削外层', '中间面包留着，从顶包和底包的内侧各削去一些。这样可以减去同样重的面包，同时保留中间的分隔。', '中间面包保留，顶包和底包的内侧各削去一薄片。']
     ],
     controlTitle: '先称，再合上',
-    controls: '把削下的两片一起称，调到与抽出的整片中包等重。三份汉堡的夹料用量和顺序一致。图里的厚薄只作示意，实际以秤为准。',
-    limits: '削切也会改变接触面积、受力和吸汁。即使减重相同，也只能比较这两种改法，单靠这一组分不清是哪种机制造成了差异。',
+    controls: '把上下削片放在一起称，调到与取出的中片等重。三份汉堡的夹料用量和顺序一致。图里的厚薄只作示意，实际以秤为准。',
+    limits: '削切还可能改变面包与夹料的接触面积、面包的受力和吸汁情况。即使减重相同，也只能比较这两种改法，单靠这一组分不清是哪种机制造成了差异。',
     weightAlt: '分别称取整片中间面包和两片外层削片。',
     question: '若要固定少掉的面包量，该比较哪两份？',
     choose: '选一对，看看它能回答什么，还有什么没法确定。',
@@ -22,14 +22,14 @@ const text = {
     ],
     forecastTitle: '第一口之前，我的预测',
     forecasts: [
-      '两份改法的风味可能同样接近原版，但留着中片的那份，可能更容易在盲尝时被认成巨无霸。要是抽中片的辨识率相同或更高，后半句就站不住。',
+      '两种改法吃起来可能都和原版差不多。留着中片的那份，可能更容易在盲尝时被认成巨无霸。要是抽掉中片后仍有同样多的人认出来，甚至更多，这个预测就站不住。',
       '我预计留着中片，第一口后夹料相对滑动会小一些。如果削薄的顶包或底包先塌了，结果也可能反过来。'
     ],
     testTitle: '让模型先答，再请人试吃',
     packetAlt: '夹着截面图的材料卡，旁边是待填写的试吃记录和铅笔。',
     test: [
       '试吃前，我会把三份食材说明和同角度拍的截面图交给模型，请它分别预测风味接近程度和第一口后的夹料滑动，并写一句依据。我会先保存回答，再开始试吃。',
-      '我会给三份样品编码，在不同试吃者之间变换出样顺序。先不报品牌，请每个人说像什么汉堡，再给原版作风味参照。大家会用相同握法，我会记录第一口前后夹料相对面包移动了多少，有没有滑落，再单独问本人更喜欢哪份。',
+      '我会给三份样品编码，在不同试吃者之间变换出样顺序。先不报品牌，请每个人说吃到的像什么汉堡。等三份都辨认完，再给原版作风味参照。大家会用相同握法，我会记录第一口前后夹料相对面包移动了多少，有没有滑落，再单独问本人更喜欢哪份。',
       '最后，我会把模型事先的预测和真实试吃评价逐项对照，看看哪些变化仅凭图文就能预见，哪些会猜错。'
     ],
     measuresTitle: '试吃时分开记四件事',
@@ -52,7 +52,7 @@ const text = {
     ],
     controlTitle: 'Weigh the cuts before reassembly',
     controls: 'Weigh the two shavings together and trim until they match the removed middle slice. Use the same amounts and order of fillings in all three samples. The drawings illustrate the cuts. The scale sets the actual amount.',
-    limits: 'Cutting also changes contact area, load distribution and sauce absorption. Matching the weight lets us compare these two cuts, but it cannot isolate any one mechanism.',
+    limits: 'Cutting can also change the area in contact with the fillings, the way the buns bear weight and how they absorb sauce. Matching the weight lets us compare these two cuts, but it cannot isolate any one mechanism.',
     weightAlt: 'Weighing the middle slice and the two shavings from the outer buns.',
     question: 'Which pair keeps the amount of bread removed the same?',
     choose: 'Choose a pair to see what it can tell you and what it leaves open.',
@@ -70,7 +70,7 @@ const text = {
     packetAlt: 'A cross-section picture clipped to a materials card, beside a blank tasting record and a pencil.',
     test: [
       'Before the tasting, I will give the model ingredient notes and a cross-section photographed from the same angle for each sample. I will ask how close each will taste to the original and how far its fillings will shift on the first bite, then save the predictions and a sentence of reasoning before anyone tastes a sample.',
-      'I will code the samples and vary the serving order between tasters. Before naming the brand, I will ask what burger each reminds them of, then give them the original as a flavour reference. Everyone will use the same grip. I will record how far the fillings move relative to the bread on the first bite, whether anything falls out, and which sample each person would choose to eat again.',
+      'I will code the samples and vary the serving order between tasters. I will ask what burger each sample reminds them of, without naming the brand. Only after they identify all three will I give them the original as a flavour reference. Everyone will use the same grip. I will record how far the fillings move relative to the bread on the first bite, whether anything falls out, and which sample each person would choose to eat again.',
       'I will then compare the predictions, item by item, with the tasting notes to find out which changes the model can anticipate from descriptions and pictures alone, and where it guesses wrong.'
     ],
     measuresTitle: 'Four entries in the tasting notes',
@@ -90,6 +90,7 @@ const image = (id, description, escape) => `<img src="./assets/research/bun-stor
 export function renderBunStory(item, language, sketch, escape) {
   const lang = language === 'zh' ? 'zh' : 'en';
   const copy = text[lang];
+  const title = escape(item.title).replace(/是冗余\s*Token\s*吗[？?]/u, '<span class="bun-title-phrase">$&</span>');
   const paragraphs = items => items.map(value => `<p>${escape(value)}</p>`).join('');
   const specimens = copy.samples.map(([label, reason, alt], index) => {
     const id = sampleIds[index];
@@ -102,7 +103,7 @@ export function renderBunStory(item, language, sketch, escape) {
     `<div><dt>${escape(term)}</dt><dd>${escape(definition)}</dd></div>`
   ).join('');
   return `<article id="burger-study" class="research-card burger bun-story" lang="${lang}" dir="ltr" aria-labelledby="research-title-burger">
-    <header class="bun-heading"><h3 id="research-title-burger" lang="${escape(language)}" dir="auto">${escape(item.title)}</h3><div class="research-card-top" aria-hidden="true">${sketch}</div></header>
+    <header class="bun-heading"><h3 id="research-title-burger" lang="${escape(language)}" dir="auto">${title}</h3><div class="research-card-top" aria-hidden="true">${sketch}</div></header>
     <div class="bun-intro">${paragraphs(copy.intro)}</div>
     <div class="bun-specimens">${specimens}</div>
     <figure class="bun-controls">${image('weigh', copy.weightAlt, escape)}<figcaption><h4>${escape(copy.controlTitle)}</h4><p>${escape(copy.controls)}</p><p>${escape(copy.limits)}</p></figcaption></figure>
