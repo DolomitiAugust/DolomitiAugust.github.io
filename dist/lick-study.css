@@ -1,0 +1,441 @@
+/* An essay on the page, with two meals printed on one sheet. */
+.research-grid > .research-card.pair-study {
+  display: block;
+  grid-column: 1 / -1;
+  scroll-margin-block-start: 5rem;
+  min-width: 0;
+  --chapter-wash: #f7f2ec;
+  --ink: #35261f;
+  --muted: #685042;
+  --accent: #853e29;
+  padding: clamp(23px, 2.4vw, 34px) clamp(16px, 3vw, 44px) 28px;
+  background: var(--chapter-wash);
+}
+.pair-head {
+  display: grid;
+  grid-template-columns: auto 61px;
+  grid-template-areas: "title sketch" "subtitle sketch";
+  align-items: center;
+  gap: 6px 20px;
+  width: fit-content;
+  max-width: 100%;
+}
+.pair-study .pair-head h3 {
+  grid-area: title;
+  margin: 0;
+  font: 400 clamp(33px, 3.2vw, 45px)/1.12 var(--serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.pair-head .research-card-top { grid-area: sketch; margin: 0; min-height: 0; }
+.pair-head .research-illustration { width: 57px; height: 60px; margin: 0; }
+.pair-head .research-subtitle { grid-area: subtitle; margin: 0; color: var(--muted); }
+.pair-story, .pair-method {
+  max-inline-size: 66ch;
+  color: var(--ink);
+  font: 400 clamp(17px, 1.35vw, 19px)/1.65 var(--sans);
+}
+.pair-story { margin-block: 18px 22px; }
+.pair-story p, .pair-method p { margin: 0; text-wrap: pretty; }
+.pair-story p + p { margin-block-start: .65em; }
+
+.pair-figure {
+  --sheet-gutter: clamp(10px, 1.5vw, 20px);
+  --rule: #985d414d;
+  --pencil: #654634;
+  --napkin-ink: #765b4b;
+  --mark-height: clamp(82px, 6.9vw, 97px);
+  margin: 0 calc(-1 * var(--sheet-gutter));
+  padding: clamp(15px, 2vw, 22px) var(--sheet-gutter) 5px;
+}
+/* A captioned drawing shares the opening spread with the question. */
+.pair-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-areas: "heading drawing" "lede drawing";
+  column-gap: clamp(26px, 4vw, 58px);
+  margin-block: 0 clamp(23px, 3vw, 40px);
+}
+.pair-opening .pair-head { grid-area: heading; align-self: end; }
+.pair-opening .pair-story { grid-area: lede; align-self: start; margin-block: 16px 0; }
+.pair-scene {
+  grid-area: drawing;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+}
+.pair-scene img { display: block; width: 100%; height: auto; }
+.pair-marginalia {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 15% 0 13%;
+  color: var(--muted);
+  font: italic 400 clamp(14px, 1.25vw, 17px)/1.3 var(--serif);
+}
+.pair-marginalia:lang(zh) { font-style: normal; }
+.pair-marginalia span { position: relative; }
+.pair-marginalia span::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: clamp(15px, 2.3vw, 33px);
+  background: currentColor;
+  opacity: .65;
+  top: 106%;
+  transform-origin: left;
+}
+.pair-marginalia span:first-child::after { left: 92%; transform: rotate(28deg); }
+.pair-marginalia span:last-child::after { left: 0; transform: rotate(142deg); }
+.pair-paper-main {
+  min-width: 0;
+  padding-block: 13px 16px;
+  border-block: 1px solid var(--rule);
+}
+.pair-caption {
+  text-wrap: balance;
+  font: 400 clamp(24px, 2.1vw, 29px)/1.16 var(--serif);
+  letter-spacing: -.022em;
+  color: var(--ink);
+  text-align: start;
+}
+.pair-key {
+  margin: 8px 0 0;
+  max-inline-size: 68ch;
+  color: var(--muted);
+  font: 400 15px/1.5 var(--sans);
+  text-wrap: pretty;
+}
+.pair-chart-note {
+  margin: 0 0 12px;
+  color: var(--pencil);
+  font: 400 14px/1.5 var(--sans);
+  text-wrap: pretty;
+}
+.pair-key:lang(zh) { max-inline-size: 44em; }
+.pair-controls { min-width: 0; margin: 14px 0 8px; padding: 0; border: 0; }
+.pair-controls legend { float: inline-start; margin-inline-end: 22px; padding: 6px 0; font: 400 17px/1.35 var(--serif); color: var(--ink); }
+.pair-options { display: flex; align-items: center; flex-wrap: wrap; gap: 0 clamp(14px, 2vw, 28px); }
+.pair-options label { position: relative; display: inline-flex; min-width: 0; cursor: pointer; }
+.pair-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.pair-options label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  color: var(--pencil);
+  font: 400 15px/1.4 var(--sans);
+}
+.pair-options label > span::before {
+  content: '';
+  box-sizing: border-box;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+/* The folded napkin sits on the same clickable label as the wiping action. */
+.pair-options input[value='wipe'] + span::after {
+  content: '';
+  flex: none;
+  width: 49px;
+  aspect-ratio: 307 / 197;
+  background-color: var(--napkin-ink);
+  /* A second pass keeps the fine folds legible at this small print size. */
+  mask-image: url('./assets/research/lick-study/napkin.webp'), url('./assets/research/lick-study/napkin.webp');
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  transform: rotate(-4deg);
+}
+.pair-options input:checked + span { color: var(--accent); }
+.pair-options input[value='wipe']:checked + span::after {
+  background-color: color-mix(in srgb, var(--napkin-ink) 74%, var(--accent));
+}
+.pair-options input:checked + span::before { background: currentColor; box-shadow: inset 0 0 0 2.5px var(--chapter-wash); }
+.pair-options input:focus-visible + span, .pair-imprint-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pair-lane {
+  display: grid;
+  grid-template-columns: minmax(112px, .96fr) minmax(0, 3.6fr);
+  column-gap: 8px;
+  align-items: center;
+  padding-block: 0 12px;
+}
+.pair-lane + .pair-lane { border-top: 1px dashed var(--rule); padding-block: 13px 14px; }
+.pair-role { display: block; font: 400 13px/1.4 var(--sans); color: var(--pencil); }
+.pair-comparison .pair-role { color: var(--accent); }
+.pair-name { display: block; margin-top: 4px; color: var(--ink); font: 400 19px/1.2 var(--serif); text-wrap: balance; }
+.pair-marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.pair-step { min-width: 0; --tilt: -7deg; }
+.pair-step:nth-child(2) { --tilt: 4deg; }
+.pair-step:nth-child(3) { --tilt: -2deg; }
+.pair-step:nth-child(4) { --tilt: 8deg; }
+.pair-imprint-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0 6px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pair-step img {
+  display: block;
+  width: 100%;
+  max-width: 113px;
+  height: var(--mark-height);
+  object-fit: contain;
+  filter: contrast(1.08) saturate(.94) drop-shadow(0 0 .42px #6f3b25be);
+  transform: rotate(var(--tilt));
+  user-select: none;
+  transition: transform .18s ease-out;
+}
+:root:not([data-theme='dark']) .pair-figure { --accent: #873e28; }
+/* A pencilled loop singles out the selected impression without inking over its ridges. */
+.pair-imprint-button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(94%, calc(var(--mark-height) * .88));
+  height: calc(var(--mark-height) + 5px);
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-inline-end-color: color-mix(in srgb, var(--accent) 47%, transparent);
+  border-radius: 50% 45% 49% 43% / 55% 49% 53% 42%;
+  transform: translateX(-50%) rotate(-8deg);
+  opacity: .86;
+  pointer-events: none;
+}
+.pair-action { color: var(--pencil); font: 400 14px/1.35 var(--sans); text-align: center; }
+.pair-imprint-button[aria-pressed='true'] .pair-action { color: var(--accent); }
+.pair-imprint-button[data-matching='true'] .pair-action {
+  text-decoration: underline dotted var(--pencil);
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .pair-imprint-button:hover img { transform: translateY(-2px) rotate(var(--tilt)); }
+  .pair-options label:hover > span { color: var(--accent); }
+}
+.pair-reading {
+  display: grid;
+  grid-template-columns: minmax(112px, .96fr) minmax(0, 3.6fr);
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font: 400 16px/1.47 var(--sans);
+  text-wrap: pretty;
+}
+.pair-focus {
+  grid-column: 1;
+  color: var(--accent);
+  font: 400 17px/1.25 var(--serif);
+}
+.pair-equation {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.pair-term { min-width: 0; text-align: center; }
+.pair-term b, .pair-op { display: block; font: 400 clamp(25px, 2.1vw, 32px)/1.1 var(--serif); }
+.pair-term:last-child b { color: var(--accent); }
+.pair-op { color: var(--pencil); }
+.pair-term small {
+  display: block;
+  margin-top: 4px;
+  color: var(--pencil);
+  font: 400 13px/1.25 var(--sans);
+  text-wrap: balance;
+}
+.pair-stats {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 0;
+  margin: 0;
+  color: var(--pencil);
+  font: 400 13px/1.45 var(--sans);
+}
+.pair-stats span + span::before { content: '·'; padding-inline: .55em; color: var(--pencil); }
+.pair-method { margin-block-start: 22px; }
+.pair-method .pair-note { font-size: .92em; color: var(--muted); }
+.pair-method .pair-score {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .11em .35em;
+  margin: 10px 0;
+  color: var(--ink);
+  font: 400 clamp(15px, 1.25vw, 18px)/1.5 var(--serif);
+}
+.pair-score b, .pair-score i { font-weight: 400; font-style: normal; }
+.pair-score i { color: var(--accent); }
+:root[data-theme='dark'] .research-grid > .research-card.pair-study {
+  --chapter-wash: var(--paper);
+  --ink: inherit;
+  --muted: inherit;
+  --accent: inherit;
+}
+:root[data-theme='dark'] .pair-figure {
+  --chapter-wash: #2b2a27;
+  --pencil: #cec8be;
+  --napkin-ink: #d7cec2;
+  --rule: #5a5550;
+  background-color: var(--chapter-wash);
+}
+@media (max-width: 740px) {
+  .pair-opening {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "lede" "drawing";
+    row-gap: 12px;
+    margin-bottom: 22px;
+  }
+  .pair-opening .pair-story { margin: 0; }
+  .pair-scene { margin-top: 8px; max-width: 420px; }
+}
+:root[data-theme='dark'] .pair-step img {
+  filter: saturate(.76) brightness(1.82) drop-shadow(0 0 .45px #e5a17c92);
+}
+:root[data-theme='dark'] .pair-step img[src$='/light.webp'] {
+  filter: saturate(.72) brightness(2.02) drop-shadow(0 0 .5px #e9b192c7);
+}
+@font-face { font-family: 'Study Han Serif'; src: url('./assets/research/lick-study/study-serif-zh.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+html:lang(zh) .pair-study { --serif: var(--latin-serif), 'Study Han Serif', 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+html:lang(zh) .pair-head h3, html:lang(zh) .pair-caption { letter-spacing: 0; }
+:is(.pair-story, .pair-method):lang(zh) { max-inline-size: 37em; line-height: 1.75; }
+
+@media (max-width: 680px) {
+  .pair-lane { grid-template-columns: minmax(0, 1fr); }
+  .pair-lane-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .pair-name { margin: 0; font-size: 17px; }
+  .pair-reading { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .pair-equation, .pair-stats { grid-column: 1; }
+  .pair-stats { justify-content: start; }
+  .pair-focus { font-size: 16px; }
+  .research-grid > .research-card.pair-study { padding: 18px clamp(11px, 3vw, 18px) 19px; }
+  .pair-head { grid-template-columns: auto 41px; column-gap: 8px; }
+  .pair-head .research-illustration { width: 41px; height: 44px; }
+  .pair-story { margin-block: 17px 20px; }
+  .pair-figure {
+    --mark-height: clamp(65px, 17.5vw, 86px);
+  }
+  .pair-paper-main { padding-block: 12px 14px; }
+  .pair-options input[value='wipe'] + span::after { width: 36px; }
+  .pair-key { margin-top: 7px; }
+  .pair-controls { margin: 11px 0 6px; }
+  .pair-controls legend { float: none; padding: 0; margin: 0; font-size: 16px; }
+  .pair-options { flex-direction: row; flex-wrap: wrap; gap: 0 14px; }
+  .pair-options label > span { gap: 5px; min-height: 44px; font-size: 14px; }
+  .pair-marks { gap: 2px; }
+  .pair-lane { padding-bottom: 10px; }
+  .pair-lane + .pair-lane { padding-block: 12px; }
+  .pair-action { font-size: 13px; }
+  .pair-term small, .pair-stats { font-size: 12px; }
+  .pair-stats { column-gap: 12px; }
+  .pair-stats span + span::before { content: none; }
+  .pair-method { margin-block-start: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pair-step img { transition: none; } }
+@media (forced-colors: active) {
+  .pair-imprint-button[aria-pressed='true']::before { border-color: Highlight; }
+  .pair-options input:checked + span { text-decoration: underline; }
+}
+
+/* The wrapper keeps the glass, bulb and liquid on the same slightly tilted axis. */
+.pair-stats {
+  align-items: center;
+  gap: 4px clamp(12px, 2vw, 26px);
+}
+.pair-stats > span + span::before { content: none; }
+.pair-left { display: inline-flex; align-items: center; gap: 5px; }
+.pair-left::after {
+  content: '';
+  order: -1;
+  width: 41px;
+  height: 31px;
+  flex: none;
+  background-color: var(--pencil);
+  mask: url('./assets/research/lick-study/meal-art/chicken-sketch.png') center / var(--piece-size, 100%) auto no-repeat;
+}
+.pair-left[data-remaining='2'] { --piece-size: 83%; }
+.pair-left[data-remaining='1'] { --piece-size: 61%; }
+.pair-left[data-remaining='0']::after {
+  mask: none;
+  background: radial-gradient(ellipse 2px 1.5px at 40% 62%, var(--pencil) 90%, transparent),
+              radial-gradient(ellipse 3px 2px at 59% 59%, var(--pencil) 85%, transparent),
+              radial-gradient(ellipse 1.5px 1px at 72% 67%, var(--pencil) 85%, transparent);
+}
+.pair-warmth {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.pair-thermometer {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 60px;
+  aspect-ratio: 69 / 240;
+  transform: rotate(5deg);
+  color: var(--accent);
+}
+.pair-thermometer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pencil);
+  mask: url('./assets/research/lick-study/thermometer.png') center / contain no-repeat;
+}
+/* The original ink drawing's capillary is centred at x=37 on a 69px print. */
+.pair-mercury {
+  position: absolute;
+  left: 51%;
+  bottom: 17%;
+  width: 6.5%;
+  min-width: 1.25px;
+  height: var(--mercury-height);
+  border-radius: 60% 55% 0 0;
+  background: currentColor;
+}
+.pair-thermometer::after {
+  content: '';
+  position: absolute;
+  left: 41%;
+  top: 79%;
+  width: 26%;
+  height: 6.9%;
+  border-radius: 48% 55% 47% 54%;
+  background: currentColor;
+}
+@media (max-width: 680px) {
+  .pair-stats { gap: 2px 15px; }
+  .pair-thermometer { height: 48px; }
+}

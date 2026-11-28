@@ -60,8 +60,8 @@ function genericApp(source) {
 function genericIndexHtml(source) {
   let html = source.replace(/\r\n/g, '\n');
   html = html.replace(' data-clay-bookmarks', '');
-  // The personal album enhances the same photo links used by the template grid.
-  html = html.replace(/^ *<!-- personal album -->[\s\S]*?<!-- end personal album -->\n/gm, '');
+  // Keep the generic research cards and photo grid in the reusable template.
+  html = html.replace(/^ *<!-- personal (album|research) -->[\s\S]*?<!-- end personal \1 -->\n/gm, '');
   html = html.replace(/<style>\s*\/\* Simple front-end key gate[\s\S]*?<\/style>\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-mascots\.css">\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-dialogue\.css">\n?/, '');

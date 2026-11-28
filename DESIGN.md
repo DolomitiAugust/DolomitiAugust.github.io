@@ -18,7 +18,9 @@ The first link on the page is a clay-colored bookmark with a fine rule between i
 
 ## Room for research and daily life
 
-Each research card starts with a question you could put in your own words. An expandable note explains how I might test it and what I’d measure. If I remove the middle bun from a Big Mac, how much of the change comes from having less bread, and how much from where the bread sat? Describing a comparison with the same amount taken from the outer buns says more about my thinking than the label “ablation study” could on its own. It’s still an idea for an experiment, so the card stops at the plan.
+Each research card starts with a question you could put in your own words. The fried-chicken question opens with a steaming piece on its wrapper and a napkin within reach. Each column pairs the same bite in two meals. Selecting a thumbprint shows how much oil reaches the next bite and how long the chicken has cooled. A short note under the drawing explains how I would study the timing.
+
+The burger card keeps its method in an expandable note. If I remove the middle bun from a Big Mac, how much of the change comes from having less bread, and how much from where the bread sat? Describing a comparison with the same amount taken from the outer buns says more about my thinking than the label “ablation study” could on its own. It’s still an idea for an experiment, so the card stops at the plan.
 
 The gallery needs fewer words. Under my graduation photo I wrote, “A graduation photo, and the two people who made the long road possible.” The photograph says the rest. My graduation photo opens at the center, with a summit on one side and a puppy on the other, both in soft focus, with enough detail to recognize the scene. Selecting a neighbor or swiping moves both photographs together. Two narrow prints pass a little closer in time to keep the center covered. The caption stays in place. Daily life has a place here in its own right. I don’t need a technical reason to include a picture.
 

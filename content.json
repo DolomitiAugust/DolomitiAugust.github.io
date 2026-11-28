@@ -30,7 +30,7 @@
     {
       "title": "To lick, or not to lick?",
       "subtitle": "Kentucky Fried Chicken Original Recipe · Reinforcement learning",
-      "description": "When should you lick your fingers while eating Kentucky Fried Chicken's Original Recipe chicken? I want to model grease buildup, cooling chicken and the reward of a lick, then compare licking after every bite, waiting until the end and adaptive policies. An advertising slogan becomes a sequential decision problem.",
+      "description": "The second bite is all crisp skin. There’s peppery oil on your thumb, steam rising from the chicken and a napkin within reach. If you’ll lick your fingers clean eventually, what changes if you stop now?",
       "tags": [
         "Reinforcement learning",
         "Reward design",

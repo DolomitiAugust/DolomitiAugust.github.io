@@ -153,7 +153,7 @@
           {
             "title": "To lick, or not to lick?",
             "subtitle": "Kentucky Fried Chicken Original Recipe · Reinforcement learning",
-            "description": "When should you lick your fingers while eating Kentucky Fried Chicken's Original Recipe chicken? I want to model grease buildup, cooling chicken and the reward of a lick, then compare licking after every bite, waiting until the end and adaptive policies. An advertising slogan becomes a sequential decision problem.",
+            "description": "The second bite is all crisp skin. There’s peppery oil on your thumb, steam rising from the chicken and a napkin within reach. If you’ll lick your fingers clean eventually, what changes if you stop now?",
             "tags": [
               "Reinforcement learning",
               "Reward design",
@@ -389,7 +389,7 @@
           {
             "title": "舔，还是不舔？",
             "subtitle": "肯德基吮指原味鸡 · 强化学习与序列决策",
-            "description": "吃肯德基吮指原味鸡时，什么时候舔手指才是最优决策？我想把油污累积、食物冷却和吮指收益放进同一个模型，比较每口必舔、最后统一舔与动态策略，看看一句广告语能否成为一道强化学习题。",
+            "description": "第二口咬到一大片脆皮，胡椒油沾上了拇指。纸巾就在手边，剩下的鸡块还冒着热气。反正最后都会舔干净，现在就舔，下一口会有什么不同？",
             "tags": [
               "强化学习",
               "奖励设计",
