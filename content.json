@@ -45,15 +45,15 @@
     {
       "title": "Is the middle bun a redundant token?",
       "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-      "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+      "description": "Take the middle slice out of a Big Mac and the patties sit closer together. If the bite changes, how much is down to less bread, and how much to where it was removed? The question behind the token analogy is what survives a deletion.",
       "tags": [
         "Context compression",
         "Ablation studies",
         "Multimodal evaluation"
       ],
       "details": {
-        "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
-        "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
+        "approach": "I’ll compare the original, a burger closed up after removing the entire middle slice, and one that keeps the middle. For the last version I’ll shave the inner faces of the top and bottom buns until the shavings together weigh as much as the middle slice. The fillings will keep the same amounts and order. Cutting can also change exposed surface, pressure and sauce absorption.",
+        "evaluation": "Before tasting, I’ll ask a language model to predict the differences from ingredient notes and cross-sections and explain its reasoning. I’ll compare those predictions with separate tasting records for similarity to the original flavour, recognisability as a Big Mac, stability in the hand and personal liking."
       },
       "className": "burger"
     }

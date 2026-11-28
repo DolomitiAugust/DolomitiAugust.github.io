@@ -168,7 +168,7 @@
           {
             "title": "Is the middle bun a redundant token?",
             "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-            "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+            "description": "Take the middle slice out of a Big Mac and the patties sit closer together. If the bite changes, how much is down to less bread, and how much to where it was removed? The question behind the token analogy is what survives a deletion.",
             "tags": [
               "Context compression",
               "Ablation studies",
@@ -176,8 +176,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
-              "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
+              "approach": "I’ll compare the original, a burger closed up after removing the entire middle slice, and one that keeps the middle. For the last version I’ll shave the inner faces of the top and bottom buns until the shavings together weigh as much as the middle slice. The fillings will keep the same amounts and order. Cutting can also change exposed surface, pressure and sauce absorption.",
+              "evaluation": "Before tasting, I’ll ask a language model to predict the differences from ingredient notes and cross-sections and explain its reasoning. I’ll compare those predictions with separate tasting records for similarity to the original flavour, recognisability as a Big Mac, stability in the hand and personal liking."
             }
           }
         ],
@@ -404,7 +404,7 @@
           {
             "title": "中间面包是冗余 Token 吗？",
             "subtitle": "麦当劳巨无霸 · LLM 与结构化消融",
-            "description": "少一片面包，麦当劳的巨无霸还是巨无霸吗？我想借用上下文压缩与消融实验的思路，研究中层面包的作用究竟来自用量还是位置，并检验 LLM 能否预测删减后的风味与结构变化。",
+            "description": "抽掉巨无霸中间那片面包，两块肉饼就靠近了。如果这一口吃起来不同，是面包少了，还是少的位置有讲究？标题借来的是删去一部分之后，整体还能保留什么这个问题。",
             "tags": [
               "上下文压缩",
               "消融实验",
@@ -412,8 +412,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "比较原版、删除中层、外层等量减面包和层序调整，区分用量与位置的作用。让 LLM 根据食材说明与截面图，在试吃前预测各版本的表现。",
-              "evaluation": "分别记录风味相似度、巨无霸辨识度、结构稳定性和个人偏好，再与模型预测对照。更好吃与更像原版，作为两个独立目标评价。"
+              "approach": "我会比较完整原版、抽掉整张中片后合上的汉堡，以及保留中片、从上下外层面包内侧削薄的汉堡。削下的面包合在一起称，直到和中片等重。三组夹料的用量和相对顺序一致；削切也可能改变表面积、受力和吸汁情况。",
+              "evaluation": "试吃前，我会让语言模型先看食材说明和截面图，写下预测与理由。试吃时将分别记录风味像不像原版、能否认出是巨无霸、拿着是否稳当，以及个人喜不喜欢，再与预测对照。"
             }
           }
         ],
@@ -640,7 +640,7 @@
           {
             "title": "Le pain du milieu est-il un token redondant ?",
             "subtitle": "McDonald's Big Mac · LLM et ablation structurée",
-            "description": "Un Big Mac de McDonald's reste-t-il un Big Mac sans le pain central ? Je voudrais emprunter à la compression de contexte et aux études d’ablation pour distinguer quantité et position, puis tester si les LLM prédisent les changements de goût et de stabilité.",
+            "description": "Quand on retire la tranche de pain centrale d’un Big Mac, les deux steaks se rapprochent. Si la première bouchée change, est-ce parce qu’il y a moins de pain ou parce qu’on l’a retiré à cet endroit ? L’analogie avec les tokens pose la question de ce qui subsiste après une suppression.",
             "tags": [
               "Compression de contexte",
               "Études d’ablation",
@@ -648,8 +648,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparer l’original, le retrait du pain central, une réduction équivalente des pains extérieurs et des couches réordonnées. Faire prédire les résultats au LLM à partir des ingrédients et de vues en coupe avant dégustation.",
-              "evaluation": "Évaluer séparément la similitude du goût, l’identité Big Mac, la stabilité et les préférences, puis les confronter aux prédictions. Un meilleur goût ne signifie pas forcément une meilleure fidélité à l’original."
+              "approach": "Je comparerai l’original, un burger refermé après le retrait de toute la tranche centrale et un burger qui la conserve. Pour ce dernier, je prélèverai de la mie sur la face intérieure des deux pains extérieurs jusqu’à obtenir, au total, la masse de la tranche centrale. Les garnitures garderont les mêmes quantités et le même ordre. La découpe pourra aussi modifier la surface exposée, la pression et l’absorption de sauce.",
+              "evaluation": "Avant la dégustation, un modèle de langage recevra la description des ingrédients et des vues en coupe. Il devra prédire les différences et les expliquer. Je comparerai ses prévisions à quatre appréciations distinctes : proximité de la saveur avec l’original, reconnaissance du Big Mac, tenue en main et préférence personnelle."
             }
           }
         ],
@@ -876,7 +876,7 @@
           {
             "title": "Ist das mittlere Brötchen ein redundantes Token?",
             "subtitle": "McDonald's Big Mac · LLMs und strukturierte Ablation",
-            "description": "Bleibt ein Big Mac von McDonald's ohne seine mittlere Brotscheibe ein Big Mac? Mit Ideen aus Kontextkompression und Ablationsstudien möchte ich Menge und Position getrennt untersuchen und prüfen, ob LLMs Geschmack und Stabilität vorhersagen können.",
+            "description": "Ohne die mittlere Brotscheibe eines Big Mac rücken die beiden Patties zusammen. Schmeckt der erste Bissen anders, weil Brot fehlt, oder weil es genau dort fehlt? Die Token-Analogie fragt, was nach dem Entfernen eines Teils erhalten bleibt.",
             "tags": [
               "Kontextkompression",
               "Ablationsstudien",
@@ -884,8 +884,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Original, Entfernen der Mitte, gleiche Brotreduktion außen und geänderte Schichtenfolge vergleichen. Ein LLM sagt anhand von Zutaten und Querschnittsbildern vor der Verkostung die Ergebnisse voraus.",
-              "evaluation": "Geschmacksähnlichkeit, Big-Mac-Identität, Stabilität und persönliche Vorlieben getrennt bewerten und mit den Vorhersagen vergleichen. Besserer Geschmack und größere Originaltreue sind unterschiedliche Ziele."
+              "approach": "Ich werde das Original mit zwei Varianten vergleichen. Bei der ersten entferne ich die ganze mittlere Scheibe und klappe den Burger wieder zusammen. Bei der zweiten bleibt die Mitte erhalten. Von den Innenseiten des oberen und unteren Brötchens schneide ich so viel ab, bis die Abschnitte zusammen so viel wiegen wie die mittlere Scheibe. Menge und Reihenfolge des Belags bleiben gleich. Das Schneiden kann auch Oberfläche, Druckverteilung und die Aufnahme von Sauce verändern.",
+              "evaluation": "Vor der Verkostung soll ein Sprachmodell anhand der Zutatenbeschreibung und von Querschnittsbildern Unterschiede vorhersagen und begründen. Getrennt erfasst werden Geschmacksähnlichkeit zum Original, Erkennbarkeit als Big Mac, Stabilität in der Hand und persönliche Vorliebe. Anschließend werde ich diese Eindrücke mit den Vorhersagen vergleichen."
             }
           }
         ],
@@ -1112,7 +1112,7 @@
           {
             "title": "¿El pan central es un token redundante?",
             "subtitle": "McDonald's Big Mac · LLM y ablación estructurada",
-            "description": "¿Sigue siendo un Big Mac de McDonald's sin el pan del medio? Quiero aplicar ideas de compresión de contexto y ablación para separar el efecto de la cantidad y la posición, y comprobar si los LLM predicen los cambios de sabor y estabilidad.",
+            "description": "Al quitar la rebanada central de un Big Mac, las dos piezas de carne quedan más juntas. Si cambia el primer bocado, ¿cuánto se debe a que hay menos pan y cuánto al lugar de donde se quitó? La analogía con los tokens pregunta qué se conserva al eliminar una parte.",
             "tags": [
               "Compresión de contexto",
               "Estudios de ablación",
@@ -1120,8 +1120,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparar el original, quitar el pan central, reducir la misma cantidad de pan exterior y reordenar capas. Pedir predicciones al LLM a partir de ingredientes e imágenes de corte antes de probarlos.",
-              "evaluation": "Evaluar por separado similitud de sabor, identidad Big Mac, estabilidad y preferencia personal, y contrastarlas con las predicciones. Saber mejor y parecerse más al original son objetivos distintos."
+              "approach": "Compararé el original con dos versiones. En una retiraré la rebanada central entera y volveré a cerrar la hamburguesa. En la otra conservaré el centro y rebajaré las caras interiores de los panes superior e inferior hasta que los recortes juntos pesen lo mismo que la rebanada central. Mantendré la cantidad y el orden del relleno. El corte también puede modificar la superficie expuesta, el reparto de presión y la absorción de salsa.",
+              "evaluation": "Antes de la cata, un modelo de lenguaje verá la descripción de los ingredientes y las imágenes en sección para predecir las diferencias y explicar sus razones. Compararé sus predicciones con cuatro valoraciones por separado: parecido del sabor con el original, reconocimiento como Big Mac, estabilidad al sostenerlo y gusto personal."
             }
           }
         ],
@@ -1348,7 +1348,7 @@
           {
             "title": "هل الخبز الأوسط رمز زائد؟",
             "subtitle": "McDonald's بيغ ماك · النماذج اللغوية وتجارب الحذف",
-            "description": "هل يبقى بيغ ماك من McDonald's كما هو من دون الخبز الأوسط؟ أريد استعارة أفكار ضغط السياق وتجارب الحذف لفصل أثر كمية الخبز عن موضعه، واختبار قدرة النماذج اللغوية على توقع تغير الطعم والثبات.",
+            "description": "إذا أزلنا شريحة الخبز الوسطى من بيغ ماك، اقتربت قطعتا اللحم إحداهما من الأخرى. إذا تغيّرت اللقمة، فهل السبب نقص كمية الخبز أم موضع الجزء المحذوف؟ والتشبيه بوحدات النص في النموذج يطرح سؤالًا عمّا يبقى من الكل بعد حذف جزء منه.",
             "tags": [
               "ضغط السياق",
               "تجارب الحذف",
@@ -1356,8 +1356,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "مقارنة الأصل، وحذف الخبز الأوسط، وتقليل المقدار نفسه من الخبز الخارجي، وتغيير ترتيب الطبقات. طلب تنبؤات النموذج من وصف المكونات وصور المقطع قبل التذوق.",
-              "evaluation": "تقييم تشابه النكهة وهوية بيغ ماك والثبات والتفضيل الشخصي كل على حدة، ثم مقارنتها بالتنبؤات. الطعم الأفضل والتشابه مع الأصل هدفان مستقلان."
+              "approach": "سأقارن الأصل بنسختين. في الأولى سأزيل الشريحة الوسطى كاملة ثم أعيد إغلاق الشطيرة. وفي الثانية سأُبقيها وأقطع شرائح رقيقة من الوجه الداخلي لكل من الخبز العلوي والسفلي، حتى يساوي وزن القطع مجتمعة وزن الشريحة الوسطى. سأحافظ على كميات الحشوة وترتيبها. وقد يؤثر القطع أيضًا في مساحة السطح وتوزيع الضغط وامتصاص الصلصة.",
+              "evaluation": "قبل التذوق سأعرض على نموذج لغوي وصف المكونات وصور المقاطع وأطلب منه توقّع الفروق وشرح أسبابه. ثم سأقارن توقعاته بأربعة أحكام مستقلة: مدى تشابه النكهة مع الأصل، وإمكان التعرّف على بيغ ماك، وتماسك الشطيرة في اليد، ومدى إعجاب كل شخص بها."
             }
           }
         ],
@@ -1584,7 +1584,7 @@
           {
             "title": "真ん中のバンズは冗長なトークン？",
             "subtitle": "McDonald's ビッグマック · LLMと構造的アブレーション",
-            "description": "McDonald'sのビッグマックは、バンズが一枚減ってもビッグマックなのか。文脈圧縮とアブレーションの発想を借りて、中段のバンズの量と位置の役割を分け、味や安定性の変化をLLMが予測できるか調べたいと考えています。",
+            "description": "ビッグマックの真ん中のパンを抜くと、2枚のパティが近づく。ひと口目の印象が変わるとしたら、パンが減ったからだろうか、それとも減らした位置のせいだろうか。トークンになぞらえたのは、一部を取り除いたとき全体に何が残るのかという問いだ。",
             "tags": [
               "文脈圧縮",
               "アブレーション実験",
@@ -1592,8 +1592,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "原版、中段の除去、上下のバンズから同量を減らした版、層の順序を変えた版を比較します。試食前に、材料の説明と断面画像からLLMに結果を予測させます。",
-              "evaluation": "味の類似度、ビッグマックらしさ、構造の安定性、個人の好みを別々に評価し、予測と照合します。よりおいしいことと、原版に近いことは独立した目標として扱います。"
+              "approach": "通常のビッグマックと、中央のパンを丸ごと抜いて閉じ直すもの、中央を残すものを比べる予定だ。最後のものは上下のパンの内側を薄く削り、削った分の合計が中央のパンと同じ重さになるまで量る。具の量と順序はそろえる。切り方によって表面積や力のかかり方、ソースの吸い方も変わり得る。",
+              "evaluation": "試食前に、言語モデルに材料の説明と断面図を渡し、違いとその根拠を予測してもらう。元の味にどのくらい似ているか、ビッグマックとわかるか、手に持って崩れにくいか、個人的に好きかを別々に記録し、予測と照らし合わせる。"
             }
           }
         ],
@@ -1820,7 +1820,7 @@
           {
             "title": "가운데 빵은 중복 토큰일까?",
             "subtitle": "McDonald's 빅맥 · LLM과 구조적 제거 실험",
-            "description": "McDonald's 빅맥에서 가운데 빵을 빼도 빅맥은 빅맥일까요? 문맥 압축과 제거 실험의 발상을 빌려 빵의 양과 위치가 하는 역할을 구분하고, LLM이 맛과 안정성의 변화를 예측할 수 있는지 알아보고 싶습니다.",
+            "description": "빅맥의 가운데 빵을 빼면 두 패티가 가까워진다. 첫입의 느낌이 달라진다면 빵이 줄어서일까, 아니면 줄인 위치 때문일까? 토큰에 빗댄 것은 일부를 지운 뒤 전체의 무엇이 남는지 묻기 위해서다.",
             "tags": [
               "문맥 압축",
               "제거 실험",
@@ -1828,8 +1828,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "원본, 가운데 빵 제거, 바깥 빵에서 같은 양 제거, 층 순서 변경을 비교합니다. 시식 전에 재료 설명과 단면 사진으로 LLM의 예측을 받습니다.",
-              "evaluation": "맛의 유사성, 빅맥다운 느낌, 구조 안정성, 개인 선호를 각각 기록해 예측과 비교합니다. 더 맛있는 것과 원본에 더 가까운 것은 별개의 목표로 평가합니다."
+              "approach": "원래 빅맥, 가운데 빵을 통째로 빼고 다시 닫은 빅맥, 가운데 빵을 남긴 빅맥을 비교할 예정이다. 마지막 조건에서는 위아래 빵의 안쪽 면을 얇게 깎고, 깎은 빵을 한데 모아 가운데 빵과 무게가 같아질 때까지 잴 것이다. 속재료의 양과 순서는 같게 맞춘다. 깎는 방식은 표면적과 힘이 실리는 위치, 소스를 흡수하는 정도에도 영향을 줄 수 있다.",
+              "evaluation": "시식 전에 언어 모델에 재료 설명과 단면 그림을 보여 주고 차이를 예측한 근거를 묻는다. 원래 맛과 얼마나 비슷한지, 빅맥이라고 알아볼 수 있는지, 손에 들었을 때 얼마나 안정적인지, 개인적으로 얼마나 좋아하는지를 따로 기록해 예측과 비교할 예정이다."
             }
           }
         ],
@@ -2056,7 +2056,7 @@
           {
             "title": "Средняя булочка — лишний токен?",
             "subtitle": "McDonald's Биг Мак · LLM и структурная абляция",
-            "description": "Останется ли Биг Мак от McDonald's Биг Маком без средней булочки? Используя идеи сжатия контекста и абляции, я хочу разделить влияние количества хлеба и его положения и проверить прогнозы LLM о вкусе и устойчивости.",
+            "description": "Если убрать среднюю часть булочки из Биг Мака, две котлеты окажутся ближе друг к другу. Если первый укус покажется другим, в чём причина: хлеба стало меньше или важно, откуда его убрали? Аналогия с токенами касается того, что сохраняется после удаления части целого.",
             "tags": [
               "Сжатие контекста",
               "Абляционные эксперименты",
@@ -2064,8 +2064,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Сравнить оригинал, удаление средней булочки, равное уменьшение внешних булочек и перестановку слоёв. До дегустации получить прогнозы LLM по описаниям ингредиентов и фотографиям разреза.",
-              "evaluation": "Отдельно оценить сходство вкуса, узнаваемость Биг Мака, устойчивость и личные предпочтения, затем сопоставить с прогнозами. Более вкусный и более похожий на оригинал — разные цели."
+              "approach": "Я сравню оригинал с двумя вариантами. В первом уберу всю среднюю часть булочки и снова соберу бургер. Во втором оставлю середину и срежу тонкие слои с внутренних сторон верхней и нижней частей булочки. Срезанный хлеб взвешу вместе: его масса должна равняться массе средней части. Количество и порядок начинки сохранятся. Срезы могут повлиять и на площадь поверхности, распределение давления и впитывание соуса.",
+              "evaluation": "До дегустации я предложу языковой модели описание ингредиентов и изображения в разрезе, попрошу предсказать различия и объяснить их. Затем сопоставлю прогноз с четырьмя отдельными оценками: сходством вкуса с оригиналом, узнаваемостью Биг Мака, устойчивостью в руке и личными предпочтениями."
             }
           }
         ],
@@ -2292,7 +2292,7 @@
           {
             "title": "Il pane centrale è un token ridondante?",
             "subtitle": "McDonald's Big Mac · LLM e ablazione strutturata",
-            "description": "Un Big Mac di McDonald's resta tale senza il pane centrale? Vorrei usare idee di compressione del contesto e ablazione per distinguere quantità e posizione, verificando se i LLM sanno prevedere i cambiamenti di gusto e stabilità.",
+            "description": "Togliendo la fetta centrale di pane da un Big Mac, i due dischi di carne si avvicinano. Se il primo morso cambia, conta la quantità di pane o il punto da cui è stato tolto? Il richiamo ai token riguarda ciò che si conserva dopo aver eliminato una parte.",
             "tags": [
               "Compressione del contesto",
               "Studi di ablazione",
@@ -2300,8 +2300,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Confrontare l’originale, la rimozione del pane centrale, una riduzione equivalente dei pani esterni e strati riordinati. Chiedere al LLM previsioni basate su ingredienti e immagini in sezione prima dell’assaggio.",
-              "evaluation": "Valutare separatamente somiglianza del gusto, identità Big Mac, stabilità e preferenza personale, poi confrontarle con le previsioni. Un gusto migliore e una maggiore fedeltà all’originale sono obiettivi distinti."
+              "approach": "Confronterò l’originale con due versioni. Nella prima toglierò l’intera fetta centrale e richiuderò il panino. Nella seconda la lascerò al suo posto e asporterò fettine dalle facce interne del pane superiore e inferiore, finché il loro peso complessivo sarà uguale a quello della fetta centrale. Quantità e ordine della farcitura resteranno uguali. Il taglio potrà anche modificare la superficie esposta, la distribuzione della pressione e l’assorbimento della salsa.",
+              "evaluation": "Prima dell’assaggio darò a un modello linguistico la descrizione degli ingredienti e le immagini in sezione e gli chiederò di prevedere e motivare le differenze. Confronterò le previsioni con quattro giudizi distinti: somiglianza del sapore all’originale, riconoscibilità come Big Mac, stabilità in mano e gradimento personale."
             }
           }
         ],
@@ -2528,7 +2528,7 @@
           {
             "title": "O pão do meio é um token redundante?",
             "subtitle": "McDonald's Big Mac · LLM e ablação estruturada",
-            "description": "Um Big Mac da McDonald's continua a ser um Big Mac sem o pão central? Quero usar ideias de compressão de contexto e ablação para separar quantidade e posição, e testar se os LLM preveem alterações de sabor e estabilidade.",
+            "description": "Ao retirar a fatia central de pão de um Big Mac, os dois hambúrgueres de carne ficam mais próximos. Se a primeira dentada mudar, será pela menor quantidade de pão ou pelo lugar de onde foi retirado? A analogia com os tokens pergunta o que se conserva quando se elimina uma parte.",
             "tags": [
               "Compressão de contexto",
               "Estudos de ablação",
@@ -2536,8 +2536,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Comparar o original, a remoção do pão central, uma redução igual nos pães exteriores e camadas reordenadas. Pedir previsões ao LLM com base nos ingredientes e em imagens de corte antes da prova.",
-              "evaluation": "Avaliar separadamente semelhança do sabor, identidade Big Mac, estabilidade e preferência pessoal, comparando com as previsões. Melhor sabor e maior fidelidade ao original são objetivos diferentes."
+              "approach": "Vou comparar o original com duas versões. Na primeira retirarei toda a fatia central e voltarei a fechar o pão. Na segunda conservarei o centro e cortarei fatias finas das faces interiores das partes de cima e de baixo do pão, até os pedaços juntos pesarem o mesmo que a fatia central. Manterei a quantidade e a ordem do recheio. O corte poderá também alterar a superfície exposta, a distribuição da pressão e a absorção do molho.",
+              "evaluation": "Antes da prova, pedirei a um modelo de linguagem que veja a descrição dos ingredientes e as imagens em corte, preveja as diferenças e explique o seu raciocínio. Compararei as previsões com quatro avaliações separadas: semelhança do sabor com o original, reconhecimento como Big Mac, estabilidade na mão e preferência pessoal."
             }
           }
         ],
@@ -2764,7 +2764,7 @@
           {
             "title": "क्या बीच का बन एक अनावश्यक टोकन है?",
             "subtitle": "McDonald's बिग मैक · LLM और संरचित एब्लेशन",
-            "description": "क्या McDonald's के बिग मैक का बीच का बन हटाने पर भी वह बिग मैक रहता है? संदर्भ संपीड़न और एब्लेशन के विचारों से मैं मात्रा और स्थान की भूमिका अलग करना चाहता हूँ, और जाँचना चाहता हूँ कि LLM स्वाद तथा स्थिरता के बदलाव का अनुमान लगा सकते हैं या नहीं।",
+            "description": "बिग मैक के बीच की ब्रेड निकालने पर दोनों पैटी पास आ जाती हैं। अगर पहला कौर अलग लगे, तो वजह ब्रेड की कम मात्रा है या वह जगह जहाँ से इसे निकाला गया? टोकन की उपमा इसी सवाल की ओर इशारा करती है कि एक हिस्सा हटाने पर पूरे में क्या बचता है।",
             "tags": [
               "संदर्भ संपीड़न",
               "एब्लेशन प्रयोग",
@@ -2772,8 +2772,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "मूल रूप, बीच का बन हटाना, बाहरी बन से उतनी ही मात्रा घटाना और परतों का क्रम बदलना—इनकी तुलना करें। चखने से पहले सामग्री के विवरण और कटे हुए हिस्से की तस्वीरों से LLM के अनुमान लें।",
-              "evaluation": "स्वाद की समानता, बिग मैक की पहचान, संरचना की स्थिरता और निजी पसंद को अलग-अलग आँकें, फिर अनुमानों से तुलना करें। बेहतर स्वाद और मूल जैसा होना अलग लक्ष्य हैं।"
+              "approach": "मैं मूल बिग मैक की तुलना दो रूपों से करूँगा। पहले में बीच की पूरी ब्रेड निकालकर बर्गर फिर बंद करूँगा। दूसरे में बीच की ब्रेड रखकर ऊपर और नीचे वाले बन की भीतरी सतह से पतली परतें काटूँगा। कटे हुए टुकड़ों को एक साथ तौलूँगा ताकि उनका कुल वज़न बीच की ब्रेड जितना हो। भरावन की मात्रा और क्रम एक जैसे रहेंगे। काटने से सतह का क्षेत्रफल, दबाव का बँटवारा और सॉस सोखने की क्षमता भी बदल सकती है।",
+              "evaluation": "चखने से पहले भाषा मॉडल को सामग्री का विवरण और कटे हुए बर्गर की तस्वीरें देकर अंतर और उनके कारणों का अनुमान माँगूँगा। फिर चार बातों को अलग-अलग दर्ज करके उनसे तुलना करूँगा: स्वाद मूल जैसा कितना है, क्या बिग मैक पहचाना जाता है, हाथ में पकड़ने पर वह कितना टिका रहता है और वह व्यक्तिगत तौर पर कितना पसंद आता है।"
             }
           }
         ],
@@ -3000,7 +3000,7 @@
           {
             "title": "کیا درمیان والا بن غیر ضروری ٹوکن ہے؟",
             "subtitle": "McDonald's بگ میک · LLM اور ساختی حذف کے تجربات",
-            "description": "کیا McDonald's کے بگ میک سے درمیان والا بن نکال دیں تو وہ بگ میک رہتا ہے؟ سیاق کی فشردگی اور حذف کے تجربات سے میں مقدار اور جگہ کا کردار الگ کرنا چاہتا ہوں، اور جانچنا چاہتا ہوں کہ LLM ذائقے اور استحکام کی تبدیلی کی پیش گوئی کر سکتے ہیں یا نہیں۔",
+            "description": "بگ میک کے درمیان سے روٹی کا ٹکڑا نکالیں تو گوشت کی دونوں پیٹیاں قریب آ جاتی ہیں۔ اگر پہلا نوالہ مختلف لگے تو کیا وجہ روٹی کی کم مقدار ہے، یا وہ جگہ جہاں سے اسے نکالا گیا؟ ٹوکن کی مثال بھی یہی سوال اٹھاتی ہے کہ ایک حصہ نکالنے کے بعد مجموعے میں کیا باقی رہتا ہے۔",
             "tags": [
               "سیاق کی فشردگی",
               "حذف کے تجربات",
@@ -3008,8 +3008,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "اصل، درمیانی بن ہٹانے، بیرونی بن سے اتنی ہی مقدار گھٹانے اور تہوں کی ترتیب بدلنے کا موازنہ کریں۔ چکھنے سے پہلے اجزا کی تفصیل اور اندرونی مقطع کی تصاویر سے LLM کی پیش گوئیاں لیں۔",
-              "evaluation": "ذائقے کی مماثلت، بگ میک کی شناخت، ساختی استحکام اور ذاتی پسند الگ جانچیں، پھر پیش گوئیوں سے موازنہ کریں۔ بہتر ذائقہ اور اصل سے زیادہ مماثلت الگ مقاصد ہیں۔"
+              "approach": "میں اصل بگ میک کا دو صورتوں سے موازنہ کروں گا۔ پہلی میں درمیانی روٹی پوری نکال کر برگر دوبارہ بند کروں گا۔ دوسری میں درمیانی روٹی برقرار رکھوں گا اور اوپر اور نیچے والے بن کی اندرونی سطح سے باریک پرتیں کاٹوں گا۔ ان ٹکڑوں کو اکٹھا تول کر ان کا وزن درمیانی روٹی کے برابر کروں گا۔ اندر کے اجزا کی مقدار اور ترتیب یکساں رہے گی۔ کاٹنے سے سطح کا رقبہ، دباؤ کی تقسیم اور چٹنی جذب ہونے کی مقدار بھی بدل سکتی ہے۔",
+              "evaluation": "چکھنے سے پہلے میں ایک لسانی ماڈل کو اجزا کی تفصیل اور برگر کے کٹے ہوئے رخ کی تصاویر دوں گا اور اس سے فرق کی پیش گوئی اور اس کی وجہ پوچھوں گا۔ پھر چار الگ باتوں سے موازنہ کروں گا: ذائقہ اصل سے کتنا ملتا ہے، کیا بگ میک پہچانا جاتا ہے، ہاتھ میں کتنا قائم رہتا ہے، اور ہر شخص کو کتنا پسند آتا ہے۔"
             }
           }
         ],
@@ -3236,7 +3236,7 @@
           {
             "title": "মাঝের বান কি অপ্রয়োজনীয় টোকেন?",
             "subtitle": "McDonald's বিগ ম্যাক · LLM ও কাঠামোগত অ্যাবলেশন",
-            "description": "McDonald's-এর বিগ ম্যাকের মাঝের বান বাদ দিলেও কি সেটি বিগ ম্যাক থাকে? প্রসঙ্গ সংকোচন ও অ্যাবলেশনের ধারণা দিয়ে পরিমাণ ও অবস্থানের ভূমিকা আলাদা করতে চাই, আর LLM স্বাদ ও স্থিতিশীলতার পরিবর্তন অনুমান করতে পারে কি না পরীক্ষা করতে চাই।",
+            "description": "বিগ ম্যাকের মাঝের রুটির টুকরোটি সরালে মাংসের দুই প্যাটি কাছাকাছি আসে। প্রথম কামড় যদি অন্য রকম লাগে, তা কি রুটি কমেছে বলে, নাকি যে জায়গা থেকে রুটি বাদ গেছে তার জন্য? টোকেনের উপমাটি দিয়ে জানতে চাই, একটি অংশ বাদ দিলে গোটা জিনিসটির কী বাকি থাকে।",
             "tags": [
               "প্রসঙ্গ সংকোচন",
               "অ্যাবলেশন পরীক্ষা",
@@ -3244,8 +3244,8 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "মূল সংস্করণ, মাঝের বান বাদ দেওয়া, বাইরের বান থেকে সমান পরিমাণ কমানো এবং স্তরের ক্রম বদলানোর তুলনা করব। চেখে দেখার আগে উপকরণের বিবরণ ও ভেতরের কাটাছবি থেকে LLM-এর অনুমান নেব।",
-              "evaluation": "স্বাদের মিল, বিগ ম্যাকের পরিচিতি, কাঠামোর স্থিতিশীলতা ও ব্যক্তিগত পছন্দ আলাদা মেপে অনুমানের সঙ্গে তুলনা করব। বেশি সুস্বাদু হওয়া আর মূলের মতো থাকা আলাদা লক্ষ্য।"
+              "approach": "মূল বিগ ম্যাকের সঙ্গে দুটি রূপ তুলনা করব। প্রথমটিতে মাঝের রুটির পুরো টুকরোটি সরিয়ে বার্গারটি আবার বন্ধ করব। দ্বিতীয়টিতে মাঝের রুটি রেখে ওপর ও নিচের রুটির ভেতরের দিক থেকে পাতলা করে কাটব। কাটা অংশগুলো একসঙ্গে ওজন করে মাঝের টুকরোটির সমান ওজন রাখব। ভেতরের উপকরণের পরিমাণ ও ক্রম একই থাকবে। কাটার ফলে পৃষ্ঠের ক্ষেত্রফল, চাপের বণ্টন এবং সস শোষণও বদলাতে পারে।",
+              "evaluation": "চেখে দেখার আগে ভাষা মডেলকে উপকরণের বিবরণ ও বার্গারের প্রস্থচ্ছেদের ছবি দিয়ে পার্থক্য এবং তার কারণ অনুমান করতে বলব। তারপর চারটি বিষয় আলাদা করে নথিভুক্ত করে অনুমানের সঙ্গে মেলাব: স্বাদে মূলটির সঙ্গে মিল, বিগ ম্যাক হিসেবে চেনা যায় কি না, হাতে ধরলে কতটা স্থির থাকে এবং ব্যক্তিগত পছন্দ।"
             }
           }
         ],
