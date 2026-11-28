@@ -282,7 +282,7 @@
   // Keep the experiment at the same point when the homepage replaces its
   // research cards during a language switch. Visitor writing stays in memory.
   const state = {
-    hunch: null, making: false, cuts: [false, false], pair: [], draft: '',
+    hunch: null, making: false, cuts: [false, false], pair: [], comparedMatchedPair: false, draft: '',
     reference: false, modelOpen: false, question: 'slip', materials: 0, guesses: {}
   };
 
@@ -376,7 +376,7 @@
         <button type="button" class="bun-reference-button" aria-controls="bun-reference" aria-expanded="false">${t.showAnswer}</button>
         <p id="bun-reference" class="bun-reference" hidden>${t.answer}</p>
       </section>
-      <details class="bun-model">
+      <details class="bun-model" hidden>
         <summary><span>${t.modelTitle}</span></summary>
         <div class="bun-model-body">
           <p class="bun-model-intro">${t.modelIntro}</p>
@@ -435,7 +435,15 @@
       for (const button of all('.bun-sample')) button.setAttribute('aria-pressed', String(state.pair.includes(button.dataset.sample)));
       find('.bun-pair-feedback').textContent = t.pairReads[key] || (key ? t.pairWait : '');
       find('[data-clear-pair]').hidden = !key;
-      find('.bun-notebook').hidden = key !== 'bc' || !state.cuts.every(Boolean) || !state.making;
+      const matched = state.making && state.cuts.every(Boolean) && key === 'bc';
+      if (matched) state.comparedMatchedPair = true;
+      find('.bun-notebook').hidden = !matched;
+      const model = find('.bun-model');
+      model.hidden = !state.comparedMatchedPair;
+      if (model.hidden) {
+        model.open = false;
+        state.modelOpen = false;
+      }
       find('#bun-reference').hidden = !state.reference;
       const reveal = find('.bun-reference-button');
       reveal.hidden = !state.draft.trim();
@@ -468,13 +476,18 @@
       } else if (button.hasAttribute('data-cut')) {
         const i = button.dataset.cut === 'top' ? 0 : 1;
         state.cuts[i] = !state.cuts[i];
-        if (!state.cuts[i]) { state.pair = []; state.reference = false; }
+        if (!state.cuts[i]) {
+          state.pair = [];
+          state.comparedMatchedPair = false;
+          state.reference = false;
+        }
         drawTable();
       } else if (button.hasAttribute('data-restart')) {
         state.making = false;
         state.hunch = null;
         state.cuts = [false, false];
         state.pair = [];
+        state.comparedMatchedPair = false;
         state.reference = false;
         drawTable();
         find('[data-hunch]').focus({preventScroll:true});
