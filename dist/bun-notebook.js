@@ -15,7 +15,7 @@
       weigh: '称的是削下来的面包',
       masses: ['上盖削屑', '底托削屑', '整片中层'],
       protocol: '组装前用同一台秤，空盘归零。先称整片中层，再边削边称两份削屑，直到合重与中片一致。切面只示意切口，实际重量待测。',
-      contrast: '若两份少了同样重的面包，吃起来却不同，面包总量就解释不了全部变化。切法还改变了接触面和面包分布，这些影响得一起考虑。',
+      contrast: '保留中片，咬下第一口时，肉饼会不会更少滑动？两组减去的面包等重。若表现不同，还要考虑切法怎样改变了接触面和面包分布。',
       model: '让模型先猜，再端上桌',
       analogy: '删去同样多的 token，留下哪些内容相邻，取决于删的是哪一段。我想把食材说明和三份实物的截面图交给 LLM，看它能否预判同等减量、不同切法的后果。试吃检验食物预测，token 的作用仍需另做文本实验。',
       sheet: '打开给 LLM 的提问单',
@@ -41,7 +41,7 @@
       weigh: 'Weigh what comes off',
       masses: ['Top shavings', 'Bottom shavings', 'Middle slice'],
       protocol: 'Before assembly, tare the empty dish on the same scale. Weigh the middle slice, then shave and weigh the two portions until their combined mass matches it. The drawing shows where to cut. Weights have yet to be measured.',
-      contrast: 'If the two lighter burgers taste different, total bread mass alone cannot explain the difference. The cuts also change the contact surfaces and the distribution of bread.',
+      contrast: 'Would the patties slip less on the first bite if the middle slice stayed in place? Both cuts remove the same mass of bread. Any difference could reflect the changed contact surfaces or where the remaining bread sits.',
       model: 'Ask the model before serving',
       analogy: 'Deleting the same number of tokens can bring different passages together. Here I’ll give an LLM the ingredient description and photos of the three actual cross-sections. Can it anticipate what changes when the same mass comes from different places? Tasting tests its food predictions. Its use of tokens needs a separate text experiment.',
       sheet: 'Open the prompt for the LLM',
@@ -89,7 +89,7 @@
           <p class="bun-controls-note">${t.controls}</p>
           <div data-bun-comparison><p>${t.fallback}</p></div>
           <aside class="bun-weighing" aria-labelledby="bun-weigh-title">
-            <img src="${assets}weighing.webp" width="180" height="98" loading="lazy" decoding="async" alt="">
+            <img src="${assets}weighing.webp" width="180" height="90" loading="lazy" decoding="async" alt="">
             <div class="bun-scale-record">
               <h5 id="bun-weigh-title">${t.weigh}</h5>
               <p class="bun-equation"><span>${t.masses[0]}</span> + <span>${t.masses[1]}</span> = <span>${t.masses[2]}</span></p>
