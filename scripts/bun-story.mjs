@@ -1,8 +1,8 @@
 const text = {
   zh: {
     intro: [
-      '两份巨无霸少掉同样重的面包。把中间那片整片抽走，和从外侧两片各削去一些，吃起来会一样吗？',
-      '做语言模型的消融实验时，我会删去部分 token，看判断怎么变。这里也要分开看：究竟是面包少了，还是少在了不同位置？'
+      '抽掉巨无霸中间那片面包，再把汉堡合上，两块肉饼就靠近了。如果味道变了，是面包少了，还是两层夹料挨得更近了？',
+      '我想再做一份，留着中片，从外层削去同样重的面包。这借用了语言模型消融实验的思路。模型以 token 为单位处理文本，删去一段输入后，可以看原意保留了多少，模型的判断又变了没有。'
     ],
     samples: [
       ['原版', '三片面包照原样叠好。后面说“更像原版”，就以这一份为参照。', '原版巨无霸侧面示意，中间面包隔开上下两层夹料。'],
@@ -11,12 +11,14 @@ const text = {
     ],
     controlTitle: '先称，再合上',
     controls: '把削下的两片一起称，调到与抽出的整片中包等重。三份汉堡的夹料用量和顺序一致。图里的厚薄只作示意，实际以秤为准。',
+    limits: '削切也会改变接触面积、受力和吸汁。即使减重相同，也只能比较这两种改法，单靠这一组分不清是哪种机制造成了差异。',
     weightAlt: '分别称取整片中间面包和两片外层削片。',
     question: '若要固定少掉的面包量，该比较哪两份？',
+    choose: '选一对，看看它能回答什么，还有什么没法确定。',
     pairs: [
       ['原版与抽中片', '这组能看出抽走中片的总影响。面包总量和夹层位置一起变了，两者各起多大作用还分不开。'],
       ['原版与削外层', '这组能看出削薄外层的总影响。中间位置保留了，但面包总量和外层厚度同时改变。'],
-      ['抽中片与削外层', '这两份减去的面包等重，可以比较减在中间或外层有什么差别。接触面积、受力和吸汁也会随切法改变，这组对照还分不开它们。']
+      ['抽中片与削外层', '这两份减去的面包等重，可以比较减在中间或外层有什么差别。若表现不同，具体原因还需要另做实验。']
     ],
     forecastTitle: '第一口之前，我的预测',
     forecasts: [
@@ -24,10 +26,11 @@ const text = {
       '我预计留着中片，第一口后夹料相对滑动会小一些。如果削薄的顶包或底包先塌了，结果也可能反过来。'
     ],
     testTitle: '让模型先答，再请人试吃',
-    packetAlt: '交给模型的材料示意，包括三份汉堡的食材说明和同角度截面图。',
+    packetAlt: '夹着截面图的材料卡，旁边是待填写的试吃记录和铅笔。',
     test: [
-      '先给模型三份食材说明和同角度拍的截面图，请它分别预测风味接近程度和第一口后的夹料滑动，并写一句依据。在任何试吃评分出来前，保存它的回答。',
-      '试吃时给三份样品编码，在不同试吃者之间变换出样顺序。先不报品牌，请每个人说像什么汉堡，再给原版作风味参照。约定相同握法，记录第一口前后夹料相对面包的位移，以及有没有滑落。最后单独问本人更喜欢哪份。'
+      '试吃前，我会把三份食材说明和同角度拍的截面图交给模型，请它分别预测风味接近程度和第一口后的夹料滑动，并写一句依据。我会先保存回答，再开始试吃。',
+      '我会给三份样品编码，在不同试吃者之间变换出样顺序。先不报品牌，请每个人说像什么汉堡，再给原版作风味参照。大家会用相同握法，我会记录第一口前后夹料相对面包移动了多少，有没有滑落，再单独问本人更喜欢哪份。',
+      '最后，我会把模型事先的预测和真实试吃评价逐项对照，看看哪些变化仅凭图文就能预见，哪些会猜错。'
     ],
     measuresTitle: '试吃时分开记四件事',
     measures: [
@@ -39,8 +42,8 @@ const text = {
   },
   en: {
     intro: [
-      'Take the same weight of bread out of two Big Macs. If you remove the middle slice from one and shave the outer buns of the other, which still tastes like the original?',
-      'In a language-model ablation, I remove tokens and see how the answer changes. Here I want to tell the amount of bread removed apart from its place in the stack.'
+      'Take out the middle slice of a Big Mac and close it again. The two beef patties sit closer together. If the flavour changes, is that because there is less bread, or because the two layers of filling are closer?',
+      'I would make a third version that keeps the middle slice and loses the same weight of bread from the outer buns. The idea comes from language-model ablation experiments. A model processes text in units called tokens. Remove part of an input and you can test how much meaning survives and whether the model changes its judgment.'
     ],
     samples: [
       ['Original', 'Keep all three pieces of bread. This is the reference for every judgment about resemblance.', 'The original Big Mac, with the middle slice separating the upper and lower fillings.'],
@@ -49,12 +52,14 @@ const text = {
     ],
     controlTitle: 'Weigh the cuts before reassembly',
     controls: 'Weigh the two shavings together and trim until they match the removed middle slice. Use the same amounts and order of fillings in all three samples. The drawings illustrate the cuts. The scale sets the actual amount.',
+    limits: 'Cutting also changes contact area, load distribution and sauce absorption. Matching the weight lets us compare these two cuts, but it cannot isolate any one mechanism.',
     weightAlt: 'Weighing the middle slice and the two shavings from the outer buns.',
     question: 'Which pair keeps the amount of bread removed the same?',
+    choose: 'Choose a pair to see what it can tell you and what it leaves open.',
     pairs: [
       ['Original and middle out', 'This measures the overall effect of removing the middle slice. Bread quantity and the division between the fillings change together.'],
       ['Original and outer buns shaved', 'This measures the overall effect of shaving the outer buns. The middle stays in place, but total bread and outer-bun thickness both change.'],
-      ['Middle out and outer buns shaved', 'Both lose the same weight of bread, so this compares removing it from the middle or the outside. The cuts also change contact area, load distribution and sauce absorption. This pair cannot isolate those mechanisms.']
+      ['Middle out and outer buns shaved', 'Both lose the same weight of bread, so this compares removing it from the middle or the outside. If they behave differently, another test would be needed to explain why.']
     ],
     forecastTitle: 'My predictions before the first bite',
     forecasts: [
@@ -62,10 +67,11 @@ const text = {
       'I expect less filling movement after the first bite when the middle stays in place. If a thinned outer bun buckles first, the order could reverse.'
     ],
     testTitle: 'Ask the model before the tasting',
-    packetAlt: 'A sketch of the model inputs, with an ingredient list and a cross-section photographed at the same angle for each sample.',
+    packetAlt: 'A cross-section picture clipped to a materials card, beside a blank tasting record and a pencil.',
     test: [
-      'Give the model the ingredient notes and a cross-section taken from the same angle for each sample. Ask how close each will taste to the original and how far the fillings will shift on the first bite. Save the predictions and a sentence of reasoning before anyone scores a sample.',
-      'Code the samples and vary the serving order between tasters. Before naming the brand, ask what burger each reminds them of. Then give them the original as a flavour reference. Agree on one grip and record how far the fillings move relative to the bread between the start and end of the first bite, including anything that falls out. Ask each taster separately which they would choose to eat again.'
+      'Before the tasting, I will give the model ingredient notes and a cross-section photographed from the same angle for each sample. I will ask how close each will taste to the original and how far its fillings will shift on the first bite, then save the predictions and a sentence of reasoning before anyone tastes a sample.',
+      'I will code the samples and vary the serving order between tasters. Before naming the brand, I will ask what burger each reminds them of, then give them the original as a flavour reference. Everyone will use the same grip. I will record how far the fillings move relative to the bread on the first bite, whether anything falls out, and which sample each person would choose to eat again.',
+      'I will then compare the predictions, item by item, with the tasting notes to find out which changes the model can anticipate from descriptions and pictures alone, and where it guesses wrong.'
     ],
     measuresTitle: 'Four entries in the tasting notes',
     measures: [
@@ -99,8 +105,8 @@ export function renderBunStory(item, language, sketch, escape) {
     <header class="bun-heading"><h3 id="research-title-burger" lang="${escape(language)}" dir="auto">${escape(item.title)}</h3><div class="research-card-top" aria-hidden="true">${sketch}</div></header>
     <div class="bun-intro">${paragraphs(copy.intro)}</div>
     <div class="bun-specimens">${specimens}</div>
-    <figure class="bun-controls">${image('weigh', copy.weightAlt, escape)}<figcaption><h4>${escape(copy.controlTitle)}</h4><p>${escape(copy.controls)}</p></figcaption></figure>
-    <section class="bun-comparison" aria-labelledby="bun-question"><fieldset disabled><legend id="bun-question">${escape(copy.question)}</legend><div class="bun-options">${choices}</div></fieldset><p class="bun-comparison-note" id="bun-comparison-note" role="status"></p><noscript><dl>${definitionList(copy.pairs)}</dl></noscript></section>
+    <figure class="bun-controls">${image('weigh', copy.weightAlt, escape)}<figcaption><h4>${escape(copy.controlTitle)}</h4><p>${escape(copy.controls)}</p><p>${escape(copy.limits)}</p></figcaption></figure>
+    <section class="bun-comparison" aria-labelledby="bun-question"><fieldset disabled><legend id="bun-question">${escape(copy.question)}</legend><div class="bun-options">${choices}</div></fieldset><p class="bun-comparison-note" id="bun-comparison-note"><span class="bun-note-current" role="status" data-prompt="${escape(copy.choose)}">${escape(copy.choose)}</span><span class="bun-note-reserve" hidden aria-hidden="true">${[copy.choose, ...copy.pairs.map(([, note]) => note)].map(note => `<span>${escape(note)}</span>`).join('')}</span></p><noscript><dl>${definitionList(copy.pairs)}</dl></noscript></section>
     <section class="bun-prediction" aria-labelledby="bun-forecast"><h4 id="bun-forecast">${escape(copy.forecastTitle)}</h4>${paragraphs(copy.forecasts)}</section>
     <section class="bun-test" aria-labelledby="bun-test-title"><div class="bun-packet">${image('packet', copy.packetAlt, escape)}</div><div class="bun-test-copy"><h4 id="bun-test-title">${escape(copy.testTitle)}</h4>${paragraphs(copy.test)}</div></section>
     <section class="bun-measures" aria-labelledby="bun-measures-title"><h4 id="bun-measures-title">${escape(copy.measuresTitle)}</h4><dl>${definitionList(copy.measures)}</dl></section>

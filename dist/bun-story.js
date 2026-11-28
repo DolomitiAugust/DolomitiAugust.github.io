@@ -8,7 +8,8 @@
     for (const figure of story.querySelectorAll('.bun-specimen')) {
       figure.toggleAttribute('data-selected', selected.includes(figure.dataset.sample));
     }
-    story.querySelector('.bun-comparison-note').textContent = option?.dataset.note || '';
+    const reading = story.querySelector('.bun-note-current');
+    reading.textContent = option?.dataset.note || reading.dataset.prompt;
   }
 
   function bindStory() {
