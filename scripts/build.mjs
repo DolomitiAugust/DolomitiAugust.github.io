@@ -13,11 +13,15 @@ import { generateTemplatePreviewAndZip } from './create-template.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(await readFile(resolve(root, 'content.json'), 'utf8'));
 const i18n = JSON.parse(await readFile(resolve(root, 'src/i18n.json'), 'utf8'));
+const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 // Content-based versions prevent HTML updates from reusing stale CSS or JS.
-const assetVersions = Object.fromEntries(await Promise.all(
-  [['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'], ['appVersion', 'app.js']]
-    .map(async ([key, file]) => [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)])
-));
+const pageAssets = [
+  ['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'],
+  ['appVersion', 'app.js'], ['triptychStyleVersion', 'triptych.css'], ['triptychScriptVersion', 'triptych.js']
+].filter(([key]) => template.includes('{{' + key + '}}'));
+const assetVersions = Object.fromEntries(await Promise.all(pageAssets.map(async ([key, file]) =>
+  [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)]
+)));
 const allSkills = [...data.skills, ...data.agentSkills];
 const skillIcons = await loadSkillIcons(root, allSkills);
 const skillOrder = ['python','pytorch','numpy','huggingface','transformers','langchain','langgraph','rag','mcp','git','latex','docker','cpp','java','golang','springboot','typescript','javascript','react','nodejs','html','css','socketio','vite','vitest','figma','zotero','manim','davinci','reaper'];
@@ -192,7 +196,6 @@ for (const [code, entry] of Object.entries(i18n.translations || {})) {
 }
 const payload = { default: i18n.default || 'en', languages: i18n.languages || [], translations };
 
-const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 let html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!(key in values)) throw new Error(`Missing content field: ${key}`);
   return values[key];
@@ -211,7 +214,7 @@ for (const name of new Set(['avatar', data.heroImage, ...data.gallery.map(item =
 }
 for (const item of [...data.skills, ...data.agentSkills]) await access(resolve(root, 'dist/assets/skills', `${item.badge}.svg`));
 await writeFile(resolve(root, 'dist/index.html'), html);
-for (const file of ['style.css', 'controls.css', 'editorial.css', 'app.js', 'busuanzi.pure.mini.js']) await copyFile(resolve(root, 'src', file), resolve(root, 'dist', file));
+for (const file of [...pageAssets.map(([, file]) => file), 'busuanzi.pure.mini.js']) await copyFile(resolve(root, 'src', file), resolve(root, 'dist', file));
 await copyFile(resolve(root, 'src/assets/fish.svg'), resolve(root, 'dist/assets/fish.svg'));
 await writeFile(resolve(root, 'dist/.nojekyll'), '');
 await writeFile(resolve(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${data.siteUrl}/sitemap.xml\n`);

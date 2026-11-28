@@ -20,7 +20,7 @@ The first link on the page is a clay-colored bookmark with a fine rule between i
 
 Each research card starts with a question you could put in your own words. An expandable note explains how I might test it and what I’d measure. If I remove the middle bun from a Big Mac, how much of the change comes from having less bread, and how much from where the bread sat? Describing a comparison with the same amount taken from the outer buns says more about my thinking than the label “ablation study” could on its own. It’s still an idea for an experiment, so the card stops at the plan.
 
-The gallery needs fewer words. Under my graduation photo I wrote, “A graduation photo, and the two people who made the long road possible.” The photograph says the rest. The first four images show a summit, my family, a puppy and the seaside. Visitors can open the remaining ten if they want to see more. Daily life has a place here in its own right. I don’t need a technical reason to include a picture.
+The gallery needs fewer words. Under my graduation photo I wrote, “A graduation photo, and the two people who made the long road possible.” The photograph says the rest. My graduation photo opens at the center, with a summit on one side and a puppy on the other, both slightly out of focus. Selecting a neighbor or swiping brings it to the center while its caption stays in place. Daily life has a place here in its own right. I don’t need a technical reason to include a picture.
 
 ## How a gesture comes to rest
 

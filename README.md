@@ -17,7 +17,7 @@ The typography pairs serif headings with readable sans-serif body text. Research
 
 **Warm restraint** is the balance I look for between clarity and personality. The site borrows the feel of paper and ink: warm neutrals, clay accents, readable type and enough space for the content to breathe. Fine grain, directional fibers and broad pulp variation give the header and footer their paper texture. Light and dark themes use contrasting paper frames while keeping the reading area comfortable.
 
-The layout treats research and everyday life as parts of the same person. Questions and projects get room for detail; photographs and short captions make space for family, travel and other interests. The aim is to communicate carefully without making the page feel formal or distant.
+The layout treats research and everyday life as parts of the same person. Questions and projects get room for detail; the album shows three photographs side by side, with a short caption below the center image. Select a neighboring photo or swipe to browse, and select the center photo to enlarge it. The aim is to communicate carefully without making the page feel formal or distant.
 
 Motion follows the thing being drawn. A pencil touches paper to write, a burger layer slides out, and a shuttlecock responds to a racket. Gestures have a beginning and a rest, with small variations in pressure and timing. The header settles into a centered wordmark while reading, then returns to full navigation near the top. Reduced-motion settings keep the interface usable at rest.
 

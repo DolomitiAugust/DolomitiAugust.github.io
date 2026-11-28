@@ -367,6 +367,8 @@
   let photoLinks = [];
   let galleryExpanded = false;
   const galleryToggle = document.querySelector('#gallery-toggle');
+  const album = document.querySelector('#life-album');
+  let triptych = null;
 
   function renderGalleryToggle() {
     if (photoCards.length <= initialCount) { galleryToggle.hidden = true; return; }
@@ -385,6 +387,14 @@
   function bindGallery() {
     photoCards = [...document.querySelectorAll('.photo-card')];
     photoLinks = [...document.querySelectorAll('.photo-link')];
+    if (album && typeof createLifeTriptych === 'function' && photoLinks.length) {
+      triptych = createLifeTriptych(album, photoLinks, {
+        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, bindPhotoIntent
+      });
+      if (triptych) return;
+    }
+    if (album) delete album.dataset.enhanced;
+    triptych = null;
     applyGalleryVisibility();
     renderGalleryToggle();
     bindPhotoLinks();
@@ -552,7 +562,8 @@
     const request = ++photoRequest;
     activeIndex = (index + photoLinks.length) % photoLinks.length;
     const link = photoLinks[activeIndex];
-    const thumbnail = link.querySelector('img');
+    triptych?.select(activeIndex);
+    const thumbnail = (triptych?.currentButton || link).querySelector('img');
     // The already downloaded thumbnail appears in this same frame, even offline.
     previewImage.width = thumbnail.naturalWidth || Number(thumbnail.getAttribute('width'));
     previewImage.height = thumbnail.naturalHeight || Number(thumbnail.getAttribute('height'));
@@ -562,7 +573,7 @@
     fullImage.removeAttribute('src');
     lightboxTitle.textContent = link.dataset.title || '';
     lightboxDescription.textContent = link.dataset.caption || '';
-    lightboxCount.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
+    lightboxCount.textContent = triptych ? '' : String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
     let revealPreview = () => {};
     if (previous) {
       previous.removeAttribute('id');
@@ -599,7 +610,7 @@
     closingPhoto = true;
     ++photoRequest;
     stopPhotoAnimations();
-    const source = photoLinks[activeIndex]?.querySelector('img');
+    const source = (triptych?.currentButton || photoLinks[activeIndex])?.querySelector('img');
     const rect = source?.getBoundingClientRect();
     const onScreen = rect && rect.top < window.innerHeight && rect.bottom > 0 && rect.width > 0;
     if (reducedMotion.matches) { dialog.close(); return; }
@@ -609,31 +620,44 @@
     else dialog.close();
   }
 
+  function bindPhotoIntent(target, link) {
+    const warm = () => { if (canPrefetchPhotos()) loadPhoto(link.href).catch(() => {}); };
+    target.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      clearTimeout(intentTimer);
+      intentTimer = setTimeout(warm, 120);
+    });
+    target.addEventListener('pointerleave', () => clearTimeout(intentTimer));
+    target.addEventListener('focus', warm);
+    target.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') warm(); }, {passive:true});
+  }
+
+  function openGalleryPhoto(index, trigger) {
+    if (dialog.open) return;
+    if (typeof dialog.showModal !== 'function') {
+      location.assign(photoLinks[index].href);
+      return;
+    }
+    clearTimeout(intentTimer);
+    opener = trigger;
+    const source = trigger.querySelector('img').getBoundingClientRect();
+    closingPhoto = false;
+    dialog.classList.remove('is-closing');
+    showPhoto(index, true);
+    dialog.showModal();
+    document.body.classList.add('modal-open');
+    closeButton.focus({preventScroll:true});
+    zoomPhoto(source);
+  }
+
   function bindPhotoLinks() {
     photoLinks.forEach((link, i) => {
-      const warm = () => { if (canPrefetchPhotos()) loadPhoto(link.href).catch(() => {}); };
-      link.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'touch') return;
-        clearTimeout(intentTimer);
-        intentTimer = setTimeout(warm, 120);
-      });
-      link.addEventListener('pointerleave', () => clearTimeout(intentTimer));
-      link.addEventListener('focus', warm);
-      link.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') warm(); }, { passive: true });
+      bindPhotoIntent(link, link);
       link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
         if (typeof dialog.showModal !== 'function') return;
         event.preventDefault();
-        clearTimeout(intentTimer);
-        opener = link;
-        const source = link.querySelector('img').getBoundingClientRect();
-        closingPhoto = false;
-        dialog.classList.remove('is-closing');
-        showPhoto(i, true);
-        dialog.showModal();
-        document.body.classList.add('modal-open');
-        closeButton.focus({ preventScroll: true });
-        zoomPhoto(source);
+        openGalleryPhoto(i, link);
       });
     });
   }
@@ -649,7 +673,8 @@
       stopPhotoAnimations();
       dialog.classList.remove('is-closing');
       document.body.classList.remove('modal-open');
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      const target = triptych?.currentButton || opener;
+      if (target?.isConnected) target.focus({ preventScroll: true });
     });
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;
