@@ -12,13 +12,13 @@
     "intro": "从巨无霸里抽走中间那片面包，再咬一口。假设这一口吃起来变了，原因会是什么？",
     "boardCaption": [
       "A 是完整原版。B 抽走了中片，夹料照旧。",
-      "B 抽出的整片面包，放在秤的一边。",
+      "从 B 抽出完整的中片，留着称重。",
       "内侧刚削下来一片，面包皮留在外面。",
       "两片削屑加起来，刚好与中片等重。"
     ],
     "artAlt": [
       "包装纸上的两份巨无霸，左边保留中片，右边抽出了中片。",
-      "单独取出的中层圆面包，旁边散落着细屑。",
+      "手从两层肉饼之间抽出整片面包，几粒面包屑随之落下。",
       "刀口贴着外层面包的内侧，削下的薄片微微卷起。",
       "天平两边一样高，一边是完整的中片，另一边是从顶包和底包削下来的两片面包。"
     ],
@@ -147,13 +147,13 @@
     "intro": "Lift the middle slice out of a Big Mac and take a bite. Suppose the bite feels different. What might have changed it?",
     "boardCaption": [
       "A is intact. B has the same fillings, with its middle slice removed.",
-      "The whole middle slice from B goes on one side of the scale.",
+      "Slide the middle slice out of B in one piece. Keep it for weighing.",
       "A thin shaving curls away from the inside. The crust stays on.",
       "The two shavings together weigh as much as the middle slice."
     ],
     "artAlt": [
       "Two Big Macs on a wrapper. The burger on the left keeps its middle slice. The one on the right has had it removed.",
-      "A flat round middle slice with a few loose crumbs.",
+      "A hand slides the middle slice out from between the patties. A few crumbs fall.",
       "A blade shaves the inside face of an outer bun. A thin curl lifts off.",
       "A level balance holds the middle slice on one side and the two outer-bun shavings on the other."
     ],
