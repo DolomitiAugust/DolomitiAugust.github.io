@@ -118,6 +118,17 @@
         </div>
         <footer class="bun-source"><a href="${recipe}">${t.source}<span aria-hidden="true"> ↗</span></a></footer>
       </div>`;
+    if (lang === 'zh') {
+      const heading = title.textContent;
+      const split = heading.indexOf('冗余');
+      if (split > 0) {
+        title.textContent = heading.slice(0, split);
+        const phrase = document.createElement('span');
+        phrase.className = 'bun-title-phrase';
+        phrase.textContent = heading.slice(split);
+        title.append(phrase);
+      }
+    }
     card.querySelector('.bun-lockup').append(title, icon);
     const prompt = card.querySelector('.bun-prompt');
     const contents = prompt.querySelector('.bun-prompt-text');

@@ -1,3 +1,15 @@
+/* Add the Chinese characters this study needs to the homepage's Noto Serif SC subset. */
+@font-face {
+  font-family: "Bun Study Serif";
+  src: url("./assets/research/bun-notebook/serif-supplement.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+.bun-leaf:lang(zh) {
+  --serif: var(--latin-serif), "Noto Serif SC", "Bun Study Serif", "Songti SC", SimSun, serif;
+}
+.bun-title-phrase { display:inline-block; }
 /* The opening faces the chicken study across the section break. */
 .research-grid > .research-card.bun-notebook {
   --bun-ink: #332e27;

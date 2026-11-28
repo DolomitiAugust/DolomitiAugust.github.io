@@ -12,7 +12,7 @@ dist/assets/fonts/ 下的 Anthropic 字体按该目录 Anthropic-FONTS.md 中记
 
 模板附带 Source Serif 4 与 Source Sans 3 的普通体。两者按随附的 SIL Open Font License 1.1 使用，分发时保留各自的 Source-Serif-LICENSE.md 和 Source-Sans-LICENSE.md。许可正文和字体作者声明保存在字体目录中。
 
-dist/assets/fonts/noto-serif-sc-subset.woff2 是 Noto Serif SC 的子集，© The Noto Project Authors，SIL OFL 1.1。许可证在 dist/assets/fonts/Noto-Serif-SC-OFL.txt。研究插图使用的 dist/assets/research/lick-study/study-serif-zh.woff2 也是该字体的子集，沿用同一许可证。这两份子集仅用于主站。
+dist/assets/fonts/noto-serif-sc-subset.woff2 是 Noto Serif SC 的子集，© The Noto Project Authors，SIL OFL 1.1。许可证在 dist/assets/fonts/Noto-Serif-SC-OFL.txt。研究插图使用的 dist/assets/research/lick-study/study-serif-zh.woff2 也是该字体的子集，沿用同一许可证。dist/assets/research/bun-notebook/serif-supplement.woff2 补齐汉堡研究章节所用汉字，同样采用 Noto Serif SC 和上述 SIL OFL 1.1 许可证。这些子集仅用于主站。
 
 汉堡研究的两张彩铅插画由图像生成工具为这份研究设想绘制，保存在 dist/assets/research/bun-notebook/。插画与可操作截面用于说明计划，不是实物照片或称重记录。
 
