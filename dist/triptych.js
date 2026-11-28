@@ -49,6 +49,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
 
   const frames = new Map();
   const departures = new Map();
+  const upgrades = new WeakMap();
   const offsets = size > 2 ? [-1, 0, 1] : size === 2 ? [0, 1] : [0];
   const wrap = index => (index % size + size) % size;
   let currentIndex = -1;
@@ -70,22 +71,63 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   }
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
+    if (inView) sharpenCenter();
     warmNextWing();
   }) : null;
   observer?.observe(stage);
 
-  function setCenterSource(image, source) {
-    if (image.srcset || !canPrefetchPhotos()) return;
+  function candidatesFor(source) {
     const width = Number(source.getAttribute('width'));
     const height = Number(source.getAttribute('height'));
-    const candidateWidth = edge => Math.max(1, Math.round(edge * width / Math.max(width, height)));
+    const scaledWidth = edge => Math.max(1, Math.round(edge * width / Math.max(width, height)));
     const candidates = [];
-    if (source.dataset.previewSrc) candidates.push(source.dataset.previewSrc + ' ' + candidateWidth(360) + 'w');
-    candidates.push(source.src + ' ' + width + 'w');
-    if (source.dataset.stageSrc) candidates.push(source.dataset.stageSrc + ' ' + candidateWidth(1120) + 'w');
-    image.sizes = 'auto, (max-width: 650px) 57vw, min(48vw, 560px)';
-    image.srcset = candidates.join(', ');
+    if (source.dataset.previewSrc) candidates.push({url: source.dataset.previewSrc, width: scaledWidth(360)});
+    candidates.push({url: source.src, width});
+    if (source.dataset.stageSrc) candidates.push({url: source.dataset.stageSrc, width: scaledWidth(1120)});
+    return candidates;
   }
+
+  function stageImage(source) {
+    const image = new Image();
+    image.width = Number(source.getAttribute('width'));
+    image.height = Number(source.getAttribute('height'));
+    image.alt = source.alt;
+    image.style.objectPosition = source.style.objectPosition;
+    image.decoding = 'async';
+    image.draggable = false;
+    return image;
+  }
+
+  function sharpenCenter() {
+    const frame = frames.get(currentIndex);
+    if (!frame || !canPrefetchPhotos()) return;
+    const current = frame.firstElementChild.firstElementChild;
+    // A newly created center already has responsive sources. A promoted wing
+    // keeps its decoded image mounted throughout the separate upgrade request.
+    if (current.srcset || !current.clientWidth) return;
+    const source = photos[currentIndex].image;
+    const candidates = candidatesFor(source);
+    const pixels = current.clientWidth * window.devicePixelRatio;
+    const target = candidates.find(candidate => candidate.width >= pixels) || candidates[candidates.length - 1];
+    const absoluteUrl = url => new URL(url, document.baseURI).href;
+    const displayed = candidates.find(candidate => absoluteUrl(candidate.url) === current.src);
+    if (displayed?.width >= target.width || upgrades.get(frame)?.src === absoluteUrl(target.url)) return;
+    const sharper = stageImage(source);
+    upgrades.set(frame, sharper);
+    sharper.src = target.url;
+    sharper.decode().then(() => {
+      if (upgrades.get(frame) === sharper && current.isConnected && frame.dataset.slot === '0') {
+        current.replaceWith(sharper);
+      }
+    }).catch(() => { /* Keep the displayed photo when an upgrade fails. */ }).finally(() => {
+      if (upgrades.get(frame) === sharper) upgrades.delete(frame);
+    });
+  }
+
+  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(() => {
+    if (inView) sharpenCenter();
+  }) : null;
+  resizeObserver?.observe(stage);
 
   function newFrame(index, offset) {
     const photo = photos[index];
@@ -96,15 +138,12 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     const button = element('button', 'photo-open');
     button.type = 'button';
     button.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
-    const image = new Image();
-    image.width = Number(photo.image.getAttribute('width'));
-    image.height = Number(photo.image.getAttribute('height'));
-    image.alt = photo.image.alt;
-    image.style.objectPosition = photo.image.style.objectPosition;
+    const image = stageImage(photo.image);
     image.loading = 'lazy';
-    image.decoding = 'async';
-    image.draggable = false;
-    if (offset === 0) setCenterSource(image, photo.image);
+    if (offset === 0 && canPrefetchPhotos()) {
+      image.sizes = 'auto, (max-width: 650px) 57vw, min(48vw, 560px)';
+      image.srcset = candidatesFor(photo.image).map(({url, width}) => url + ' ' + width + 'w').join(', ');
+    }
     image.src = photo.image.dataset.previewSrc || photo.image.src;
     button.append(image);
     button.addEventListener('click', event => {
@@ -165,12 +204,11 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         button.style.removeProperty('opacity');
       }
       frame.dataset.slot = String(offset);
-      // Promote the existing wing in place so the browser can keep painting its preview.
-      if (offset === 0) setCenterSource(button.firstElementChild, photos[id].image);
       const action = offset === 0 ? translate('albumEnlarge', 'Enlarge photograph')
         : offset < 0 ? translate('lightboxPrev', 'Previous photograph') : translate('lightboxNext', 'Next photograph');
       button.setAttribute('aria-label', action + ' · ' + photos[id].title);
     }
+    sharpenCenter();
     const photo = photos[next];
     title.textContent = photo.title;
     caption.textContent = photo.caption;
@@ -301,6 +339,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     select(index) { seek(index, {instant:true}); },
     destroy() {
       observer?.disconnect();
+      resizeObserver?.disconnect();
       clearTimeout(warmTimer);
     }
   };
