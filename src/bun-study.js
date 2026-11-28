@@ -77,13 +77,14 @@
     card.replaceChildren(heading, introduction);
     card.classList.add('bun-study');
 
-    const columns = t.labels.map(label => '<span class="bun-col" aria-hidden="true">' + label + '</span>').join('');
+    const columns = t.labels.map((label, col) => '<span class="bun-col" style="grid-column:' + (col + 2) + '" aria-hidden="true">' + label + '</span>').join('');
     const rows = t.labels.slice().reverse().map((stable, row) => {
       const buttons = t.labels.map((flavour, col) =>
-        '<button class="bun-cell" type="button" role="radio" data-cell="' + (row * 3 + col) +
+        '<button class="bun-cell" style="grid-area:' + (row + 3) + ' / ' + (col + 2) +
+        '" type="button" role="radio" data-cell="' + (row * 3 + col) +
         '" aria-label="' + t.choice(flavour, stable) + '"><i class="bun-dot" aria-hidden="true"></i></button>'
       ).join('');
-      return '<span class="bun-row" aria-hidden="true">' + stable + '</span>' + buttons;
+      return '<span class="bun-row" style="grid-area:' + (row + 3) + ' / 1" aria-hidden="true">' + stable + '</span>' + buttons;
     }).join('');
 
     card.insertAdjacentHTML('beforeend', `
