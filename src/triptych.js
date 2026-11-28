@@ -141,7 +141,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     const image = stageImage(photo.image);
     image.loading = 'lazy';
     if (offset === 0 && canPrefetchPhotos()) {
-      image.sizes = 'auto, (max-width: 650px) 57vw, min(48vw, 560px)';
+      image.sizes = 'auto, (max-width: 650px) 61vw, min(51.5vw, 580px)';
       image.srcset = candidatesFor(photo.image).map(({url, width}) => url + ' ' + width + 'w').join(', ');
     }
     image.src = photo.image.dataset.previewSrc || photo.image.src;
@@ -203,6 +203,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         frame.removeAttribute('aria-hidden');
         button.style.removeProperty('opacity');
       }
+      frame.toggleAttribute('data-leaving-center', slide && frame.dataset.slot === '0' && offset !== 0);
       frame.dataset.slot = String(offset);
       const action = offset === 0 ? translate('albumEnlarge', 'Enlarge photograph')
         : offset < 0 ? translate('lightboxPrev', 'Previous photograph') : translate('lightboxNext', 'Next photograph');
@@ -231,19 +232,33 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     if (size < 2) return;
     queuedTurns += step;
     const version = ++turnVersion;
-    function advance() {
-      if (version !== turnVersion || !queuedTurns || !stage.isConnected) return;
-      const offset = Math.sign(queuedTurns);
-      const next = currentIndex + offset;
-      const incoming = frames.get(wrap(next))?.querySelector('img');
-      // Keep the last photograph visible if rapid navigation catches a loading wing.
-      if (incoming && !incoming.srcset && !incoming.complete) {
-        incoming.decode().then(advance, () => { if (incoming.complete) advance(); });
-        return;
+    async function advance() {
+      while (version === turnVersion && queuedTurns && stage.isConnected) {
+        const offset = Math.sign(queuedTurns);
+        const next = currentIndex + offset;
+        const incoming = frames.get(wrap(next))?.querySelector('img');
+        // Let each pair meet at the center. A burst speeds up the current slide
+        // instead of retargeting photographs that are still crossing the stage.
+        const motion = stage.getAnimations({subtree:true}).filter(animation =>
+          animation.transitionProperty === 'transform' && animation.effect.target.classList.contains('trip-frame'));
+        for (const animation of motion) {
+          if (animation.playbackRate < 3.5) animation.updatePlaybackRate(3.5);
+        }
+        try {
+          await Promise.all([incoming?.decode(), ...motion.map(animation => animation.finished.catch(() => {}))]);
+        } catch {
+          // A thumbnail request can fail. Try the existing gallery thumbnail once.
+          if (version !== turnVersion) return;
+          const fallback = photos[wrap(next)].image.src;
+          if (!incoming || incoming.src === fallback) { queuedTurns = 0; return; }
+          incoming.removeAttribute('srcset');
+          incoming.src = fallback;
+          continue;
+        }
+        if (version !== turnVersion || !stage.isConnected) return;
+        queuedTurns -= offset;
+        show(next, {focus});
       }
-      queuedTurns -= offset;
-      show(next, {focus});
-      if (queuedTurns) requestAnimationFrame(advance);
     }
     advance();
   }

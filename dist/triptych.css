@@ -38,12 +38,12 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 }
 
 .trip-stage {
-  --stage-height: clamp(260px, min(33vw, 46svh), 430px);
+  --stage-height: clamp(280px, min(35.5vw, 49svh), 460px);
   --step-x: 34cqw;
-  --frame-w: 48cqw;
+  --frame-w: 51.5cqw;
   --frame-h: calc(var(--stage-height) - 34px);
-  --side-scale: .72;
-  --side-blur: 6px;
+  --side-scale: .74;
+  --side-blur: 3.2px;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -147,6 +147,10 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
   .trip-stage:not([data-dragging], [data-seeking]) .trip-frame {
     transition: transform 320ms cubic-bezier(.22, .74, .26, 1);
   }
+  /* Keep the outgoing photograph near the center while the next one moves over it. */
+  .trip-stage:not([data-dragging], [data-seeking]) .trip-frame[data-leaving-center] {
+    transition-timing-function: cubic-bezier(.6, 0, .82, .4);
+  }
   .trip-stage:not([data-seeking]) .photo-open { transition: opacity 230ms ease-out, transform 160ms ease-out; }
   .trip-stage:not([data-seeking]) .photo-open img { transition: filter 230ms ease-out; }
   .trip-frame[data-slot="0"] .photo-open:focus-visible { transform: translateY(-2px); }
@@ -157,12 +161,12 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 
 @media (max-width: 650px) {
   .trip-stage {
-    --stage-height: clamp(190px, 55vw, 294px);
+    --stage-height: clamp(204px, 59vw, 316px);
     --step-x: 39cqw;
-    --frame-w: 57cqw;
+    --frame-w: 61cqw;
     --frame-h: calc(var(--stage-height) - 28px);
-    --side-scale: .55;
-    --side-blur: 5px;
+    --side-scale: .59;
+    --side-blur: 2.6px;
   }
   .trip-meta { inline-size: min(100%, 32ch); margin-block-start: 8px; }
 }
