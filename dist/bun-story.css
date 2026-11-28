@@ -4,7 +4,7 @@
   --bun-wash: color-mix(in srgb, var(--accent) 4%, var(--paper));
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   grid-template-areas:
     "intro heading"
     "specimens specimens"
@@ -37,7 +37,7 @@
 }
 .bun-story .bun-heading h3 {
   margin: 0; min-width: 0;
-  font: 400 clamp(30px, 3.35vw, 49px)/1.14 var(--serif);
+  font: 400 clamp(30px, 3.1vw, 45px)/1.14 var(--serif);
   letter-spacing: -.032em;
 }
 .bun-story .bun-heading:lang(zh) h3 { font-weight: 500; line-height: 1.3; letter-spacing: 0; }
@@ -119,6 +119,10 @@
   border-inline-start: 2px solid var(--bun-rule); padding-inline-start: clamp(14px, 2vw, 25px);
   min-height: 4.95em; align-content: center; color: var(--ink); font: 400 15px/1.65 var(--sans);
 }
+.bun-story .bun-comparison-note { display: grid; grid-template-columns: minmax(0, 1fr); }
+.bun-story .bun-note-current, .bun-story .bun-note-reserve[hidden], .bun-story .bun-note-reserve > span { grid-area: 1 / 1; }
+.bun-story .bun-note-reserve[hidden] { display: grid !important; visibility: hidden; user-select: none; pointer-events: none; }
+.bun-story .bun-comparison:not(:has(input:checked)) .bun-note-current { color: var(--muted); }
 .bun-story .bun-prediction { grid-area: prediction; max-width: 64ch; margin-top: clamp(30px, 4.2vw, 56px); }
 .bun-story :is(.bun-prediction,.bun-test-copy) h4 {
   color: var(--ink); font-size: clamp(23px, 2.05vw, 31px); line-height: 1.32; font-weight: 500;
