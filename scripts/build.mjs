@@ -166,6 +166,15 @@ function socialLinks(data) {
 // once the workflow injects GATE_HASH.
 const localGateHash = await readFile(resolve(root, '.gate-hash'), 'utf8').catch(() => '');
 const gateHash = (process.env.GATE_HASH || localGateHash || '3e6b403daec1389f42308159517b4ae0a9ae775b0664dff1d363a9bd92052bb1').trim();
+// Include the smallest real photographs once, outside the per-language HTML.
+const instantPreviews = {};
+await Promise.all(data.gallery.map(async ({image}) => {
+  const file = albumPhoto(image, 112);
+  if (file) {
+    const bytes = await readFile(resolve(root, 'dist', file));
+    instantPreviews[image] = 'data:image/webp;base64,' + bytes.toString('base64');
+  }
+}));
 const values = {
   gateHash,
   gateAssets: await buildGateAssets(root),
@@ -199,6 +208,8 @@ const values = {
   skills: renderSkills(orderedSkills),
   education: renderEducation(data.education),
   hobbies: renderHobbies(data.hobbies),
+  albumPreviews: Object.keys(instantPreviews).length
+    ? `<script type="application/json" id="album-instant-previews">${JSON.stringify(instantPreviews)}</script>` : '',
   gallery: renderGallery(data.gallery),
   emailLink: data.email ? `<a class="action-link contact-link" href="mailto:${escape(data.email)}"><span data-i18n="closingEmail">Write me</span> ${controlIcon('mail')}</a>` : '',
   socialLinks: socialLinks(data),

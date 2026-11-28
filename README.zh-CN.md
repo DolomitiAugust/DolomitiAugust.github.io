@@ -71,7 +71,7 @@ npm run preview
 
 主站以 `content.json` 生成首屏和默认英文正文，切换语言时读取 `src/i18n.json`。改动可翻译的内容时，同步各语言的对应字段，包括主站英文词典。项目的 `className` 与兴趣项的 `symbol` 对应插画，翻译时保留它们。
 
-相册照片放在 `dist/assets/photos/`。每张准备 `名称.webp` 和 `名称-small.webp` 两个版本，再将不带扩展名的名称填入 `gallery[].image`，补上标题、图注、替代文本和构图位置。可在 `album/` 子目录加入长边 360 和 1120 像素的 `名称-360.webp`、`名称-1120.webp`，分别用于侧图和高清屏的中央照片。点开照片可看原图。译文通过 `image` 关联同一张图。个人主页的页眉头像由 `src/index.html` 直接引用 `dist/assets/photos/header-mascot.webp`；独立模板使用自己的头像素材。更新照片建议先移除不希望公开的 EXIF 信息。
+相册照片放在 `dist/assets/photos/`。每张准备 `名称.webp` 和 `名称-small.webp` 两个版本，再将不带扩展名的名称填入 `gallery[].image`，补上标题、图注、替代文本和构图位置。可在 `album/` 子目录加入长边 112、360、1120 像素的 `名称-112.webp`、`名称-360.webp`、`名称-1120.webp`。最小的预览随页面载入，翻到新照片时可以立即显示；侧图和中央照片再按尺寸加载。点开照片可看原图。译文通过 `image` 关联同一张图。个人主页的页眉头像由 `src/index.html` 直接引用 `dist/assets/photos/header-mascot.webp`；独立模板使用自己的头像素材。更新照片建议先移除不希望公开的 EXIF 信息。
 
 `dist/` 同时包含发布结果和构建输入。`dist/assets/` 中的照片、字体和徽章会在构建时读取或校验，请保留这些资源。页面与脚本从源文件生成。
 
