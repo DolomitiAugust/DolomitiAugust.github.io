@@ -1,0 +1,107 @@
+/* The section drawings share a scale, baseline and paper ground. */
+[data-bun-comparison] {
+  --bc-rule: color-mix(in srgb, var(--ink) 22%, transparent);
+  --bc-edge: #72513b;
+  --bc-crust: #ae7145;
+  --bc-crumb: #f1d5a3;
+  --bc-heel: #d8a46e;
+  --bc-pore: #ae8559;
+  --bc-meat: #795444;
+  --bc-sear: #503d34;
+  --bc-grain: #bc9476;
+  --bc-leaf: #86966c;
+  --bc-pickle: #6f8053;
+  --bc-cheese: #d7a150;
+  --bc-sauce: #d99972;
+  --bc-onion: #ede3c5;
+  --bc-cut: var(--accent, #904930);
+  container-type: inline-size;
+  min-inline-size: 0;
+  color: var(--ink);
+  margin-block: 1rem;
+}
+:root[data-theme='dark'] [data-bun-comparison] {
+  --bc-edge: #bca58a;
+  --bc-crust: #bb8c66;
+  --bc-crumb: #d6b58a;
+  --bc-heel: #b18a64;
+  --bc-pore: #987854;
+  --bc-meat: #775e50;
+  --bc-sear: #54463c;
+  --bc-grain: #bb9980;
+  --bc-leaf: #82916c;
+  --bc-pickle: #838f65;
+  --bc-cheese: #c59d60;
+  --bc-sauce: #c79678;
+  --bc-onion: #ded4bb;
+}
+.bxc-plates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--bc-rule);
+}
+.bxc-plates .bxc-plate {
+  margin: 0;
+  min-inline-size: 0;
+  padding: .65rem clamp(.35rem, 1.6cqi, 1.2rem) .95rem;
+}
+.bxc-plate + .bxc-plate { border-inline-start: 1px solid var(--bc-rule); }
+.bxc-plate svg {
+  display: block;
+  width: 100%;
+  max-width: 270px;
+  margin: 0 auto;
+  overflow: hidden;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bxc-plate figcaption { display: grid; gap: .2rem; text-align: center; }
+.bxc-name { font: 500 clamp(16px, 2.55cqi, 21px)/1.25 var(--serif); color: var(--ink); text-wrap: balance; }
+.bxc-detail { color: var(--muted); font: 400 clamp(12px, 1.55cqi, 14px)/1.45 var(--sans); text-wrap: pretty; }
+.bxc-control { margin: .7rem auto 0; inline-size: min(100%, 34rem); }
+.bxc-control label { display: block; color: var(--ink); font: 400 14px/1.5 var(--sans); text-align: center; }
+.bxc-track { display: flex; align-items: center; gap: .8rem; min-height: 44px; }
+.bxc-track button {
+  appearance: none; border: 0; padding: 4px; min-height: 44px; color: var(--muted);
+  background: transparent; font: 500 13px/1.3 var(--sans); cursor: pointer;
+}
+.bxc-track button[aria-pressed=true] { color: var(--bc-cut); }
+.bxc-track button:focus-visible, .bxc-track input:focus-visible {
+  outline: 2px solid var(--bc-cut); outline-offset: 2px; border-radius: 2px;
+}
+.bxc-track input {
+  appearance: none; flex: 1; min-width: 24px; height: 44px; margin: 0;
+  background: transparent; accent-color: var(--bc-cut); cursor: ew-resize;
+}
+.bxc-track input::-webkit-slider-runnable-track {
+  height: 2px; background: linear-gradient(to right, var(--bc-cut) var(--bc-position), var(--bc-rule) var(--bc-position));
+}
+.bxc-track input::-moz-range-track { height: 2px; background: var(--bc-rule); }
+.bxc-track input::-moz-range-progress { height: 2px; background: var(--bc-cut); }
+.bxc-track input::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 24px; border-radius: 3px;
+  margin-top: -11px; border: 1.5px solid var(--bc-cut);
+  background: linear-gradient(90deg, transparent 43%, var(--bc-cut) 43% 55%, transparent 55%) center / 8px 9px no-repeat,
+    var(--chapter-wash, var(--paper, Canvas));
+}
+.bxc-track input::-moz-range-thumb {
+  width: 16px; height: 22px; border-radius: 3px; border: 1.5px solid var(--bc-cut);
+  background: var(--chapter-wash, var(--paper, Canvas));
+}
+@container (max-width: 510px) {
+  .bxc-plates { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bxc-plates .bxc-plate:first-child {
+    grid-column: 1 / -1; display: flex; flex-direction: row-reverse; justify-content: center;
+    align-items: center; gap: 12px; border-block-end: 1px solid var(--bc-rule); padding: .12rem .4rem;
+  }
+  .bxc-plate:first-child svg { width: 30%; max-width: 116px; margin: 0; }
+  .bxc-plate:first-child figcaption { text-align: start; }
+  .bxc-plate:nth-child(2) { border-inline-start: 0; }
+  .bxc-plates .bxc-plate:not(:first-child) { padding: .3rem .2rem .5rem; }
+  .bxc-plate:not(:first-child) svg { max-width: 210px; }
+  .bxc-track { gap: .4rem; }
+}
+@media (forced-colors:active) {
+  .bxc-track input { appearance: auto; }
+  .bxc-track button[aria-pressed=true] { text-decoration: underline; }
+}
