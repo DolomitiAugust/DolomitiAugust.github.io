@@ -11,6 +11,17 @@
 
   const copy = {
     zh: {
+      tokenTitle: '同样少一个 token',
+      tokenHelp: '点 not 或 very 划去一个词，再点一次还原。句子少了同样一格，意思会怎样变？',
+      tokenReading: {
+        not: '划去 not，「不太稳」变成了「很稳」，判断翻转了。',
+        very: '划去 very，「不太稳」变成了「不稳」。否定还在，程度变了。'
+      },
+      tokenControl: word => '划去 ' + word,
+      tokenCount: cut => cut ? '7 → 6 个 token' : '7 个 token',
+      promptTitle: '看看模型会收到什么',
+      materials: '拟提供三组材料：原版、抽中片、削外层，各附一份食材说明和一张同角度的截面图。',
+      prompt: '以完整巨无霸为参照。另两份取下的面包等重，一份抽出中片，另一份保留中片、削薄外层。夹料用量和顺序相同。根据食材和截面，预测哪份风味更像原版、哪份咬一口后夹料滑得更少。两项都可以答「相近」。请用一句话说明依据。',
       cuts: ['抽出中片', '削薄外层'],
       steps: ['整片抽出，再合上汉堡。', '保留中片，从顶包和底包的内侧各削一片。'],
       alt: '左手刚抽出完整中片，几粒面包屑正在下落。另一边，刀刃贴着外层面包的内侧划过，薄片微微卷起。',
@@ -30,6 +41,17 @@
       method: '我会让语言模型先看食材说明和截面图，预测不同改法的表现，再和试吃记录对照。风味相似度、巨无霸辨识度、夹料稳定性和个人喜好分别评。另做一份只调换夹层顺序的汉堡，看看排列本身会改变什么。'
     },
     en: {
+      tokenTitle: 'One token less',
+      tokenHelp: 'Cross out not or very. Both cuts remove one token. What happens to the claim? Select the word again to restore it.',
+      tokenReading: {
+        not: 'Without not, “not very stable” becomes “very stable.” The claim reverses.',
+        very: 'Without very, “not very stable” becomes “not stable.” The negation stays, but its force changes.'
+      },
+      tokenControl: word => 'Cross out ' + word,
+      tokenCount: cut => cut ? '7 → 6 tokens' : '7 tokens',
+      promptTitle: 'Read the model prompt',
+      materials: 'Planned inputs: an ingredient description and one cross-section photographed at the same angle for each of the three versions.',
+      prompt: 'Use the intact Big Mac as the reference. The two variants lose the same weight of bread: one removes the middle slice and the other keeps it and shaves the outer buns. The amounts and order of the fillings are held constant. From the ingredients and cross-sections, predict which tastes closer to the original and which will lose less filling on the first bite. “Similar” is an option for either judgment. Give one sentence of reasoning.',
       cuts: ['Lift out the middle', 'Shave the outside buns'],
       steps: ['Remove the whole middle slice and close the burger.', 'Keep the middle. Shave a little bread from the inner face of both outer buns.'],
       alt: 'One hand lifts the flat middle slice as crumbs fall. Beside it, a thin shaving of bread curls off the inner face of an outer bun.',
@@ -52,6 +74,9 @@
 
   // Index the sheet visually, from the top left. A blank sheet is distinct from a tie.
   let selected = null;
+  let crossedToken = null;
+  let promptOpen = false;
+  const tokens = ['The', ' burger', ' is', ' not', ' very', ' stable', '.'];
 
   function mount() {
     const card = grid.querySelector('.research-card.burger');
@@ -77,6 +102,15 @@
     card.replaceChildren(heading, introduction);
     card.classList.add('bun-study');
 
+    const tokenLine = tokens.map(piece => {
+      const word = piece.trim();
+      if (word === 'not' || word === 'very') {
+        return '<button class="bun-token" data-token="' + word + '" type="button" aria-pressed="false" aria-controls="bun-token-reading" lang="' + language +
+          '" aria-label="' + t.tokenControl(word) + '">' + piece + '</button>';
+      }
+      const type = word === '.' ? 'bun-token bun-punctuation' : 'bun-token';
+      return '<span class="' + type + '">' + piece + '</span>';
+    }).join('');
     const columns = t.labels.map((label, col) => '<span class="bun-col" style="grid-column:' + (col + 2) + '" aria-hidden="true">' + label + '</span>').join('');
     const rows = t.labels.slice().reverse().map((stable, row) => {
       const buttons = t.labels.map((flavour, col) =>
@@ -88,6 +122,12 @@
     }).join('');
 
     card.insertAdjacentHTML('beforeend', `
+      <section class="bun-tokens" aria-labelledby="bun-token-title">
+        <h4 id="bun-token-title">${t.tokenTitle}</h4>
+        <div class="bun-token-line" lang="en" role="group" aria-labelledby="bun-token-title">${tokenLine}</div>
+        <p class="bun-token-reading" id="bun-token-reading" aria-live="polite" aria-atomic="true"></p>
+        <small class="bun-token-caption"><span class="bun-token-count"></span> · cl100k_base</small>
+      </section>
       <figure class="bun-plate">
         <img class="bun-gestures" alt="${t.alt}" loading="lazy" decoding="async" width="1774" height="887">
         <div class="bun-cuts">${t.cuts.map((label, i) => '<div><h4>' + label + '</h4><p>' + t.steps[i] + '</p></div>').join('')}</div>
@@ -104,9 +144,37 @@
           <div class="bun-response"><p class="bun-reading" aria-live="polite" aria-atomic="true"></p><button class="bun-clear" type="button">${t.clear}</button></div>
         </div>
       </section>
-      <p class="bun-method">${t.method}</p>`);
+      <p class="bun-method">${t.method}</p>
+      <details class="bun-prompt">
+        <summary>${t.promptTitle}</summary>
+        <div class="bun-prompt-body"><p class="bun-prompt-materials">${t.materials}</p><blockquote class="bun-prompt-text">${t.prompt}</blockquote></div>
+      </details>`);
     card.querySelector('.bun-gestures').src = art.gestures;
     card.querySelector('.bun-balance img').src = art.balance;
+
+    const tokenStrip = card.querySelector('.bun-token-line');
+    const tokenReading = card.querySelector('.bun-token-reading');
+    const tokenCount = card.querySelector('.bun-token-count');
+    function showCut() {
+      tokenCount.textContent = t.tokenCount(crossedToken !== null);
+      for (const button of tokenStrip.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.token === crossedToken));
+      }
+      tokenReading.textContent = t.tokenReading[crossedToken] || t.tokenHelp;
+    }
+    tokenStrip.addEventListener('click', event => {
+      const button = event.target.closest('button[data-token]');
+      if (!button) return;
+      crossedToken = crossedToken === button.dataset.token ? null : button.dataset.token;
+      showCut();
+    });
+    showCut();
+
+    const prompt = card.querySelector('.bun-prompt');
+    prompt.open = promptOpen;
+    prompt.addEventListener('toggle', () => {
+      if (prompt.isConnected) promptOpen = prompt.open;
+    });
 
     const matrix = card.querySelector('.bun-matrix');
     const cells = Array.from(matrix.querySelectorAll('.bun-cell'));
