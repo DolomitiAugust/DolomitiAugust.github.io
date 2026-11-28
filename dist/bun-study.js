@@ -20,7 +20,7 @@
       "包装纸上的两份巨无霸，左边保留中片，右边抽出了中片。",
       "单独取出的中层圆面包，旁边散落着细屑。",
       "刀口贴着外层面包的内侧，削下的薄片微微卷起。",
-      "天平两边持平，一边是一整片中包，另一边是顶包和底包的两片削屑。"
+      "天平两边一样高，一边是完整的中片，另一边是从顶包和底包削下来的两片面包。"
     ],
     "firstTitle": "你先想到哪一种？",
     "firstLabels": [
@@ -46,8 +46,8 @@
       "还原顶包",
       "还原底包"
     ],
-    "bundle": "两片削屑",
-    "middle": "整片中包",
+    "bundle": "削下的面包",
+    "middle": "完整中片",
     "weights": [
       "0",
       "½",
@@ -80,11 +80,11 @@
     },
     "clearPair": "重选一对",
     "noteTitle": "第三份汉堡帮你分清了什么？",
-    "noteHelp": "用自己的一句话讲给同桌听。",
+    "noteHelp": "先写下你的想法，再看看同桌怎么解释。",
     "notePlaceholder": "需要第三份，是因为……",
     "showAnswer": "看看一种解释",
     "hideAnswer": "收起参考解释",
-    "answer": "第三份和抽掉中片的那份少了同样多的面包，但它把中片留下了。比较这两份，才能在面包总量相同时，问减在哪儿会有什么不同。",
+    "answer": "B 和 C 剩下的面包一样多。B 减在中间，C 减在外面，这一口的差别就能讲得更清楚。拿掉一部分，再用合适的对照看它起了什么作用，这就是消融实验。",
     "modelTitle": "试吃前，让模型看什么？",
     "modelIntro": "把 A 当参照，比较 B 和 C。先选一个问题，再决定模型能看哪些材料。",
     "questionTitle": "你想问模型什么？",
@@ -106,7 +106,7 @@
       "三份截面示意"
     ],
     "none": "材料袋还是空的。",
-    "recipe": "三份都用相同分量的牛肉饼、酱、芝士、生菜、洋葱和酸黄瓜。B、C 的面包各比 A 少一片中包的重量。",
+    "recipe": "三份都用相同分量的牛肉饼、酱、芝士、生菜、洋葱和酸黄瓜。B 和 C 都比 A 少了相当于一片中层面包的重量。",
     "crossCaption": "横线表示肉饼，浅色表示面包。夹料省略，三份的用量和顺序相同。",
     "crossAlt": [
       "A，三层面包分隔两块肉饼。",
@@ -121,7 +121,7 @@
         "",
         "B、C 的面包和夹料用量相同。只看配料，我猜两份的风味与 A 差不多接近。",
         "C 的层次更像 A。不过截面尝不出咸淡，我暂时分不出谁的风味更像原版。",
-        "B、C 的配比相同。C 还把上下夹料分开；如果每一口带到的酱会影响滋味，我猜 C 略像 A。"
+        "B、C 的配比相同。C 还把上下夹料分开了。如果每一口带到的酱会影响滋味，我猜 C 略像 A。"
       ],
       "slip": [
         "",
@@ -152,7 +152,7 @@
       "The two shavings together weigh as much as the middle slice."
     ],
     "artAlt": [
-      "Two Big Macs on a wrapper. The one on the left has a middle slice; the one on the right has had it removed.",
+      "Two Big Macs on a wrapper. The burger on the left keeps its middle slice. The one on the right has had it removed.",
       "A flat round middle slice with a few loose crumbs.",
       "A blade shaves the inside face of an outer bun. A thin curl lifts off.",
       "A level balance holds the middle slice on one side and the two outer-bun shavings on the other."
@@ -215,11 +215,11 @@
     },
     "clearPair": "Choose a new pair",
     "noteTitle": "What does the third burger let you tell apart?",
-    "noteHelp": "Explain it in one sentence to someone at the table.",
+    "noteHelp": "Write down your own reason. Then see how someone else might put it.",
     "notePlaceholder": "We need a third burger because…",
     "showAnswer": "Read one explanation",
     "hideAnswer": "Hide the explanation",
-    "answer": "The third burger loses just as much bread as the one without its middle slice, but keeps the middle. Comparing those two lets us ask where the bread was removed while holding its total weight steady.",
+    "answer": "B and C have the same amount of bread left. B loses it from the middle and C from the outside, so a difference in the bite can tell us about that choice. Taking a part away and using a comparison to find out what it did is an ablation experiment.",
     "modelTitle": "What should the model see before anyone tastes?",
     "modelIntro": "Take A as the reference and compare B with C. Pick a question, then choose the evidence the model gets.",
     "questionTitle": "What would you ask?",
@@ -242,7 +242,7 @@
     ],
     "none": "The evidence envelope is empty.",
     "recipe": "All three have the same amounts of beef, sauce, cheese, lettuce, onion and pickle. B and C each have one middle slice’s weight less bread than A.",
-    "crossCaption": "Dark lines are patties; pale bands are bread. Other fillings are omitted here and kept in the same amounts and order.",
+    "crossCaption": "Dark lines mark the patties and pale bands mark the bread. The other fillings are hidden here. Their order and amounts stay the same.",
     "crossAlt": [
       "A has three layers of bread around the two patties.",
       "B has no bread between the two layers of filling.",
@@ -422,7 +422,7 @@
         button.setAttribute('aria-pressed', String(state.cuts[i]));
         button.textContent = state.cuts[i] ? t.undoButtons[i] : t.cutButtons[i];
       }
-      find('[data-weight]').textContent = t.weights[count];
+      find('.bun-weight-readout [data-weight]').textContent = t.weights[count];
       find('.bun-cut-reading').textContent = t.cutStatus[count];
       const balanced = state.making && count === 2;
       find('.bun-next-pair').hidden = !balanced;
@@ -438,6 +438,7 @@
       find('.bun-notebook').hidden = key !== 'bc' || !state.cuts.every(Boolean) || !state.making;
       find('#bun-reference').hidden = !state.reference;
       const reveal = find('.bun-reference-button');
+      reveal.hidden = !state.draft.trim();
       reveal.setAttribute('aria-expanded', String(state.reference));
       reveal.textContent = state.reference ? t.hideAnswer : t.showAnswer;
     }
@@ -495,7 +496,14 @@
     });
     const note = find('#bun-note');
     note.value = state.draft;
-    note.addEventListener('input', () => { state.draft = note.value; });
+    note.addEventListener('input', () => {
+      const hadDraft = Boolean(state.draft.trim());
+      state.draft = note.value;
+      if (hadDraft !== Boolean(state.draft.trim())) {
+        state.reference = false;
+        drawPair();
+      }
+    });
     find('.bun-model').open = state.modelOpen;
     find('.bun-model').addEventListener('toggle', event => { state.modelOpen = event.currentTarget.open; });
     find('.bun-model').addEventListener('change', event => {
