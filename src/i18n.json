@@ -168,7 +168,36 @@
           {
             "title": "Is the middle bun a redundant token?",
             "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-            "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+            "description": "Lift out the middle slice and the two patties sit closer together. If the same weight of bread came off the outer buns instead, would the next bite taste the same?",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Lift out the middle slice",
+                  "note": "Remove the whole slice, then close the burger."
+                },
+                {
+                  "label": "Trim the outer buns",
+                  "note": "Keep the middle slice. Shave the inner faces of the top and bottom buns."
+                }
+              ],
+              "weight": "The removed portions weigh the same.",
+              "fillings": "The fillings stay in the same order.",
+              "prompt": "At the tasting table",
+              "questions": {
+                "recognition": {
+                  "label": "Still a Big Mac?",
+                  "note": "Compare the flavor with the original first. Then ask whether you would recognize it as a Big Mac."
+                },
+                "stability": {
+                  "label": "Does it hold together?",
+                  "note": "Pick up each burger and take a bite the same way. Do the fillings slide out?"
+                },
+                "preference": {
+                  "label": "Which would you order again?",
+                  "note": "Pick the one you would eat again, even if another tastes closer to the original."
+                }
+              }
+            },
             "tags": [
               "Context compression",
               "Ablation studies",
@@ -176,7 +205,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
+              "approach": "Before anyone tastes, I’d show a language model the ingredients and a cross-section of each burger and ask what would change. The original goes on the table as a reference. A fourth version keeps every ingredient and changes only the layer order.",
               "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
             }
           }
@@ -404,7 +433,36 @@
           {
             "title": "中间面包是冗余 Token 吗？",
             "subtitle": "麦当劳巨无霸 · LLM 与结构化消融",
-            "description": "少一片面包，麦当劳的巨无霸还是巨无霸吗？我想借用上下文压缩与消融实验的思路，研究中层面包的作用究竟来自用量还是位置，并检验 LLM 能否预测删减后的风味与结构变化。",
+            "description": "抽出中片，两块肉饼靠近了。如果保留中片，只从外层削去同样重的面包，咬起来会一样吗？",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "抽出中片",
+                  "note": "整片取出，再合上汉堡。"
+                },
+                {
+                  "label": "削薄外层",
+                  "note": "中片留在原处，从顶包和底包内侧各削一片。"
+                }
+              ],
+              "weight": "取下的面包一样重。",
+              "fillings": "夹料和顺序都照原版。",
+              "prompt": "一起试吃时，怎么比？",
+              "questions": {
+                "recognition": {
+                  "label": "还像巨无霸吗？",
+                  "note": "先尝风味和原版有多接近，再想想：如果没人告诉你名字，你会认出这是巨无霸吗？"
+                },
+                "stability": {
+                  "label": "咬一口，会散吗？",
+                  "note": "用同样的手势拿起每份汉堡，咬一口，看看里面的夹料有没有滑出来。"
+                },
+                "preference": {
+                  "label": "你会再点哪份？",
+                  "note": "挑自己还想再吃一次的那份。即使另一份更像原版，也可以选它。"
+                }
+              }
+            },
             "tags": [
               "上下文压缩",
               "消融实验",
@@ -412,7 +470,7 @@
             ],
             "className": "burger",
             "details": {
-              "approach": "比较原版、删除中层、外层等量减面包和层序调整，区分用量与位置的作用。让 LLM 根据食材说明与截面图，在试吃前预测各版本的表现。",
+              "approach": "试吃前，先让语言模型看配料和截面图，猜猜味道和稳定性会怎么变。桌上放一份原版作参照，再加一份只换夹层顺序、用量照旧的汉堡。",
               "evaluation": "分别记录风味相似度、巨无霸辨识度、结构稳定性和个人偏好，再与模型预测对照。更好吃与更像原版，作为两个独立目标评价。"
             }
           }
@@ -641,6 +699,35 @@
             "title": "Le pain du milieu est-il un token redondant ?",
             "subtitle": "McDonald's Big Mac · LLM et ablation structurée",
             "description": "Un Big Mac de McDonald's reste-t-il un Big Mac sans le pain central ? Je voudrais emprunter à la compression de contexte et aux études d’ablation pour distinguer quantité et position, puis tester si les LLM prédisent les changements de goût et de stabilité.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Retirer la tranche du milieu",
+                  "note": "Retire la tranche entière et referme le burger."
+                },
+                {
+                  "label": "Amincir le pain du dessus et du dessous",
+                  "note": "Garde la tranche du milieu. Coupe une fine tranche sur la face intérieure de chacun des deux autres morceaux de pain."
+                }
+              ],
+              "weight": "Les deux portions de pain retirées ont le même poids.",
+              "fillings": "Les garnitures restent dans le même ordre.",
+              "prompt": "À la dégustation",
+              "questions": {
+                "recognition": {
+                  "label": "Proche de l’original ?",
+                  "note": "Compare d’abord le goût. Puis demande-toi si tu reconnaîtrais un Big Mac."
+                },
+                "stability": {
+                  "label": "Est-ce qu’il tient bien ?",
+                  "note": "Prends chaque burger en main et croque dedans de la même façon. La garniture glisse-t-elle dehors ?"
+                },
+                "preference": {
+                  "label": "Lequel commanderais-tu ?",
+                  "note": "Choisis celui que tu aurais envie de remanger, même si un autre a un goût plus proche de l’original."
+                }
+              }
+            },
             "tags": [
               "Compression de contexte",
               "Études d’ablation",
@@ -877,6 +964,35 @@
             "title": "Ist das mittlere Brötchen ein redundantes Token?",
             "subtitle": "McDonald's Big Mac · LLMs und strukturierte Ablation",
             "description": "Bleibt ein Big Mac von McDonald's ohne seine mittlere Brotscheibe ein Big Mac? Mit Ideen aus Kontextkompression und Ablationsstudien möchte ich Menge und Position getrennt untersuchen und prüfen, ob LLMs Geschmack und Stabilität vorhersagen können.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Die mittlere Brotscheibe herausnehmen",
+                  "note": "Nimm die ganze Scheibe heraus und klappe den Burger wieder zu."
+                },
+                {
+                  "label": "Deckel und Boden dünner schneiden",
+                  "note": "Die mittlere Scheibe bleibt. Schneide von Deckel und Boden jeweils innen eine dünne Scheibe ab."
+                }
+              ],
+              "weight": "Bei beiden Varianten wiegt das entfernte Brot gleich viel.",
+              "fillings": "Die Reihenfolge der übrigen Zutaten bleibt gleich.",
+              "prompt": "Bei der Verkostung",
+              "questions": {
+                "recognition": {
+                  "label": "Wie nah am Original?",
+                  "note": "Vergleiche zuerst den Geschmack. Frage dich dann, ob du diesen Burger als Big Mac erkennen würdest."
+                },
+                "stability": {
+                  "label": "Hält der Burger zusammen?",
+                  "note": "Nimm jeden Burger in die Hand und beiße auf die gleiche Weise hinein. Rutscht der Belag heraus?"
+                },
+                "preference": {
+                  "label": "Welchen würdest du bestellen?",
+                  "note": "Wähle den Burger, den du noch einmal essen würdest, auch wenn ein anderer dem Original geschmacklich näherkommt."
+                }
+              }
+            },
             "tags": [
               "Kontextkompression",
               "Ablationsstudien",
@@ -1113,6 +1229,35 @@
             "title": "¿El pan central es un token redundante?",
             "subtitle": "McDonald's Big Mac · LLM y ablación estructurada",
             "description": "¿Sigue siendo un Big Mac de McDonald's sin el pan del medio? Quiero aplicar ideas de compresión de contexto y ablación para separar el efecto de la cantidad y la posición, y comprobar si los LLM predicen los cambios de sabor y estabilidad.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Retirar la rebanada central",
+                  "note": "Retira la rebanada entera y vuelve a cerrar la hamburguesa."
+                },
+                {
+                  "label": "Rebajar el pan de arriba y de abajo",
+                  "note": "Deja la rebanada central en su sitio. Corta una lámina fina de la cara interior de la tapa y otra de la base."
+                }
+              ],
+              "weight": "Las dos porciones de pan retiradas pesan lo mismo.",
+              "fillings": "El relleno conserva el mismo orden.",
+              "prompt": "A la hora de probarlas",
+              "questions": {
+                "recognition": {
+                  "label": "¿Se parece a la original?",
+                  "note": "Compara primero el sabor. Después, pregúntate si reconocerías un Big Mac."
+                },
+                "stability": {
+                  "label": "¿Se mantiene entera?",
+                  "note": "Sujeta cada hamburguesa y muérdela de la misma manera. ¿Se sale el relleno?"
+                },
+                "preference": {
+                  "label": "¿Cuál pedirías?",
+                  "note": "Elige la que volverías a comer, aunque otra se acerque más al sabor de la original."
+                }
+              }
+            },
             "tags": [
               "Compresión de contexto",
               "Estudios de ablación",
@@ -1349,6 +1494,35 @@
             "title": "هل الخبز الأوسط رمز زائد؟",
             "subtitle": "McDonald's بيغ ماك · النماذج اللغوية وتجارب الحذف",
             "description": "هل يبقى بيغ ماك من McDonald's كما هو من دون الخبز الأوسط؟ أريد استعارة أفكار ضغط السياق وتجارب الحذف لفصل أثر كمية الخبز عن موضعه، واختبار قدرة النماذج اللغوية على توقع تغير الطعم والثبات.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "انزع شريحة الخبز الوسطى",
+                  "note": "أخرج الشريحة كاملة ثم أعد إغلاق البرغر."
+                },
+                {
+                  "label": "رقّق قطعتي الخبز الخارجيتين",
+                  "note": "أبقِ الشريحة الوسطى في مكانها. اقطع طبقة رقيقة من الوجه الداخلي لكلٍّ من القطعتين العلوية والسفلية."
+                }
+              ],
+              "weight": "وزن الخبز المنزوع متساوٍ في الحالتين.",
+              "fillings": "يبقى ترتيب الحشوات كما هو.",
+              "prompt": "على طاولة التذوّق",
+              "questions": {
+                "recognition": {
+                  "label": "هل يشبه الأصلي؟",
+                  "note": "قارن النكهة أولًا. ثم اسأل نفسك إن كنت ستتعرّف إلى بيغ ماك من مذاقه."
+                },
+                "stability": {
+                  "label": "هل يبقى متماسكًا؟",
+                  "note": "أمسك كل برغر واقضم منه بالطريقة نفسها. هل تنزلق الحشوات إلى الخارج؟"
+                },
+                "preference": {
+                  "label": "أيّهما ستطلب؟",
+                  "note": "اختر ما تودّ تناوله مجدّدًا، حتى لو كان الآخر أقرب إلى مذاق الأصلي."
+                }
+              }
+            },
             "tags": [
               "ضغط السياق",
               "تجارب الحذف",
@@ -1585,6 +1759,35 @@
             "title": "真ん中のバンズは冗長なトークン？",
             "subtitle": "McDonald's ビッグマック · LLMと構造的アブレーション",
             "description": "McDonald'sのビッグマックは、バンズが一枚減ってもビッグマックなのか。文脈圧縮とアブレーションの発想を借りて、中段のバンズの量と位置の役割を分け、味や安定性の変化をLLMが予測できるか調べたいと考えています。",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "真ん中のバンズを抜く",
+                  "note": "真ん中の一枚を丸ごと抜いて、バーガーを閉じる。"
+                },
+                {
+                  "label": "上下のバンズを薄くする",
+                  "note": "真ん中は残し、上下のバンズの内側を薄くそぐ。"
+                }
+              ],
+              "weight": "取り除くパンの重さは同じ。",
+              "fillings": "具材を重ねる順番も同じ。",
+              "prompt": "食べ比べてみる",
+              "questions": {
+                "recognition": {
+                  "label": "元の味に近い？",
+                  "note": "まず味を比べる。次に、ビッグマックだと分かるか考える。"
+                },
+                "stability": {
+                  "label": "崩れにくい？",
+                  "note": "同じように手に取って、ひと口。具が滑り出てこない？"
+                },
+                "preference": {
+                  "label": "注文するならどれ？",
+                  "note": "元の味に近いものがほかにあっても、自分がもう一度食べたいものを選ぶ。"
+                }
+              }
+            },
             "tags": [
               "文脈圧縮",
               "アブレーション実験",
@@ -1821,6 +2024,35 @@
             "title": "가운데 빵은 중복 토큰일까?",
             "subtitle": "McDonald's 빅맥 · LLM과 구조적 제거 실험",
             "description": "McDonald's 빅맥에서 가운데 빵을 빼도 빅맥은 빅맥일까요? 문맥 압축과 제거 실험의 발상을 빌려 빵의 양과 위치가 하는 역할을 구분하고, LLM이 맛과 안정성의 변화를 예측할 수 있는지 알아보고 싶습니다.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "가운데 빵 빼기",
+                  "note": "가운데 빵 한 장을 통째로 빼고 버거를 다시 덮어요."
+                },
+                {
+                  "label": "위아래 빵 얇게 깎기",
+                  "note": "가운데 빵은 두고, 위아래 빵의 안쪽 면을 얇게 깎아요."
+                }
+              ],
+              "weight": "덜어 낸 빵의 무게는 같아요.",
+              "fillings": "속재료를 쌓은 순서도 같아요.",
+              "prompt": "직접 맛을 본다면",
+              "questions": {
+                "recognition": {
+                  "label": "원래 맛과 비슷한가요?",
+                  "note": "먼저 맛을 비교해 보세요. 그다음 빅맥이라고 알아볼 수 있을지 생각해 보세요."
+                },
+                "stability": {
+                  "label": "한입 베어도 모양이 유지되나요?",
+                  "note": "같은 방식으로 하나씩 들고 한입 베어 보세요. 속재료가 밀려 나오나요?"
+                },
+                "preference": {
+                  "label": "어느 쪽을 주문할까요?",
+                  "note": "다른 쪽이 원래 맛에 더 가깝더라도 내가 다시 먹고 싶은 쪽을 골라 보세요."
+                }
+              }
+            },
             "tags": [
               "문맥 압축",
               "제거 실험",
@@ -2057,6 +2289,35 @@
             "title": "Средняя булочка — лишний токен?",
             "subtitle": "McDonald's Биг Мак · LLM и структурная абляция",
             "description": "Останется ли Биг Мак от McDonald's Биг Маком без средней булочки? Используя идеи сжатия контекста и абляции, я хочу разделить влияние количества хлеба и его положения и проверить прогнозы LLM о вкусе и устойчивости.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Убрать средний ломтик",
+                  "note": "Выньте средний ломтик целиком и снова соберите бургер."
+                },
+                {
+                  "label": "Подрезать верх и низ булочки",
+                  "note": "Оставьте средний ломтик. Срежьте тонкий слой мякиша с внутренней стороны верхней и нижней частей булочки."
+                }
+              ],
+              "weight": "В обоих случаях убирают одинаковую массу хлеба.",
+              "fillings": "Порядок слоёв начинки сохраняется.",
+              "prompt": "Пробуем и сравниваем",
+              "questions": {
+                "recognition": {
+                  "label": "Похоже на оригинал?",
+                  "note": "Сначала сравните вкус. А теперь подумайте: вы бы узнали Биг Мак?"
+                },
+                "stability": {
+                  "label": "Держит форму?",
+                  "note": "Возьмите каждый бургер одинаково и откусите. Начинка выскальзывает?"
+                },
+                "preference": {
+                  "label": "Какой бы вы заказали?",
+                  "note": "Выберите тот, который захотите съесть ещё раз, даже если другой по вкусу ближе к оригиналу."
+                }
+              }
+            },
             "tags": [
               "Сжатие контекста",
               "Абляционные эксперименты",
@@ -2293,6 +2554,35 @@
             "title": "Il pane centrale è un token ridondante?",
             "subtitle": "McDonald's Big Mac · LLM e ablazione strutturata",
             "description": "Un Big Mac di McDonald's resta tale senza il pane centrale? Vorrei usare idee di compressione del contesto e ablazione per distinguere quantità e posizione, verificando se i LLM sanno prevedere i cambiamenti di gusto e stabilità.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Togliere la fetta centrale",
+                  "note": "Togli la fetta intera e richiudi il panino."
+                },
+                {
+                  "label": "Assottigliare il pane sopra e sotto",
+                  "note": "Lascia la fetta centrale al suo posto. Taglia una fetta sottile dal lato interno di ciascuna metà esterna."
+                }
+              ],
+              "weight": "Le due porzioni di pane tolte pesano uguale.",
+              "fillings": "L’ordine degli altri ingredienti resta lo stesso.",
+              "prompt": "Alla prova d’assaggio",
+              "questions": {
+                "recognition": {
+                  "label": "Somiglia all’originale?",
+                  "note": "Confronta prima il sapore. Poi chiediti se riconosceresti un Big Mac."
+                },
+                "stability": {
+                  "label": "Resta intero al primo morso?",
+                  "note": "Prendi in mano ogni panino e mordilo allo stesso modo. Il ripieno scivola fuori?"
+                },
+                "preference": {
+                  "label": "Quale ordineresti?",
+                  "note": "Scegli quello che mangeresti di nuovo, anche se un altro ti ricorda di più il sapore dell’originale."
+                }
+              }
+            },
             "tags": [
               "Compressione del contesto",
               "Studi di ablazione",
@@ -2529,6 +2819,35 @@
             "title": "O pão do meio é um token redundante?",
             "subtitle": "McDonald's Big Mac · LLM e ablação estruturada",
             "description": "Um Big Mac da McDonald's continua a ser um Big Mac sem o pão central? Quero usar ideias de compressão de contexto e ablação para separar quantidade e posição, e testar se os LLM preveem alterações de sabor e estabilidade.",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "Retirar a fatia do meio",
+                  "note": "Retire a fatia inteira e feche o hambúrguer."
+                },
+                {
+                  "label": "Afinar o pão de cima e o de baixo",
+                  "note": "Mantenha a fatia do meio. Corte uma fatia fina da face interna do pão de cima e outra da face interna do pão de baixo."
+                }
+              ],
+              "weight": "As duas porções de pão retiradas têm o mesmo peso.",
+              "fillings": "A ordem dos recheios continua igual.",
+              "prompt": "Na hora de provar",
+              "questions": {
+                "recognition": {
+                  "label": "Lembra o original?",
+                  "note": "Compare primeiro o sabor. Depois, pense se reconheceria um Big Mac."
+                },
+                "stability": {
+                  "label": "Ele se mantém inteiro?",
+                  "note": "Segure cada hambúrguer e dê uma mordida da mesma forma. O recheio escapa?"
+                },
+                "preference": {
+                  "label": "Qual você pediria?",
+                  "note": "Escolha o que comeria de novo, mesmo que outro tenha um sabor mais próximo do original."
+                }
+              }
+            },
             "tags": [
               "Compressão de contexto",
               "Estudos de ablação",
@@ -2765,6 +3084,35 @@
             "title": "क्या बीच का बन एक अनावश्यक टोकन है?",
             "subtitle": "McDonald's बिग मैक · LLM और संरचित एब्लेशन",
             "description": "क्या McDonald's के बिग मैक का बीच का बन हटाने पर भी वह बिग मैक रहता है? संदर्भ संपीड़न और एब्लेशन के विचारों से मैं मात्रा और स्थान की भूमिका अलग करना चाहता हूँ, और जाँचना चाहता हूँ कि LLM स्वाद तथा स्थिरता के बदलाव का अनुमान लगा सकते हैं या नहीं।",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "बीच की स्लाइस निकालें",
+                  "note": "पूरी स्लाइस निकालकर बर्गर फिर से बंद कर दें।"
+                },
+                {
+                  "label": "ऊपर और नीचे के बन पतले करें",
+                  "note": "बीच की स्लाइस रहने दें। ऊपर और नीचे के बन की भीतरी सतह से एक-एक पतली परत काटें।"
+                }
+              ],
+              "weight": "दोनों तरीकों में निकाली गई ब्रेड का वज़न बराबर है।",
+              "fillings": "अंदर की परतों का क्रम वही रहता है।",
+              "prompt": "चखने की बारी",
+              "questions": {
+                "recognition": {
+                  "label": "क्या यह असली जैसा है?",
+                  "note": "पहले स्वाद की तुलना करें। फिर सोचें कि क्या आप स्वाद से पहचान लेंगे कि यह बिग मैक है।"
+                },
+                "stability": {
+                  "label": "क्या यह एक साथ टिका रहता है?",
+                  "note": "हर बर्गर को एक ही तरह से उठाएँ और एक कौर लें। क्या अंदर की परतें फिसलकर बाहर आती हैं?"
+                },
+                "preference": {
+                  "label": "आप कौन-सा मँगाएँगे?",
+                  "note": "जो बर्गर आप दोबारा खाना चाहें उसे चुनें, भले ही दूसरे का स्वाद असली के ज़्यादा करीब हो।"
+                }
+              }
+            },
             "tags": [
               "संदर्भ संपीड़न",
               "एब्लेशन प्रयोग",
@@ -3001,6 +3349,35 @@
             "title": "کیا درمیان والا بن غیر ضروری ٹوکن ہے؟",
             "subtitle": "McDonald's بگ میک · LLM اور ساختی حذف کے تجربات",
             "description": "کیا McDonald's کے بگ میک سے درمیان والا بن نکال دیں تو وہ بگ میک رہتا ہے؟ سیاق کی فشردگی اور حذف کے تجربات سے میں مقدار اور جگہ کا کردار الگ کرنا چاہتا ہوں، اور جانچنا چاہتا ہوں کہ LLM ذائقے اور استحکام کی تبدیلی کی پیش گوئی کر سکتے ہیں یا نہیں۔",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "درمیانی قتلا نکالیں",
+                  "note": "پورا قتلا نکال کر برگر دوبارہ بند کر دیں۔"
+                },
+                {
+                  "label": "اوپر اور نیچے کے بن پتلے کریں",
+                  "note": "درمیانی قتلا اپنی جگہ رہنے دیں۔ اوپر اور نیچے کے بن کی اندرونی سطح سے ایک ایک باریک تہہ کاٹیں۔"
+                }
+              ],
+              "weight": "دونوں طریقوں میں نکالی گئی ڈبل روٹی کا وزن برابر ہے۔",
+              "fillings": "اندر کی تہوں کی ترتیب وہی رہتی ہے۔",
+              "prompt": "چکھنے کی باری",
+              "questions": {
+                "recognition": {
+                  "label": "کیا یہ اصل جیسا ہے؟",
+                  "note": "پہلے ذائقے کا موازنہ کریں۔ پھر سوچیں کہ کیا آپ ذائقے سے پہچان لیں گے کہ یہ بگ میک ہے۔"
+                },
+                "stability": {
+                  "label": "کیا یہ بکھرے بغیر ٹکا رہتا ہے؟",
+                  "note": "ہر برگر کو ایک ہی انداز سے اٹھائیں اور ایک لقمہ لیں۔ کیا اندر کی تہیں پھسل کر باہر آتی ہیں؟"
+                },
+                "preference": {
+                  "label": "آپ کون سا منگوائیں گے؟",
+                  "note": "وہ برگر چنیں جو آپ دوبارہ کھانا چاہیں، چاہے دوسرے کا ذائقہ اصل سے زیادہ ملتا ہو۔"
+                }
+              }
+            },
             "tags": [
               "سیاق کی فشردگی",
               "حذف کے تجربات",
@@ -3237,6 +3614,35 @@
             "title": "মাঝের বান কি অপ্রয়োজনীয় টোকেন?",
             "subtitle": "McDonald's বিগ ম্যাক · LLM ও কাঠামোগত অ্যাবলেশন",
             "description": "McDonald's-এর বিগ ম্যাকের মাঝের বান বাদ দিলেও কি সেটি বিগ ম্যাক থাকে? প্রসঙ্গ সংকোচন ও অ্যাবলেশনের ধারণা দিয়ে পরিমাণ ও অবস্থানের ভূমিকা আলাদা করতে চাই, আর LLM স্বাদ ও স্থিতিশীলতার পরিবর্তন অনুমান করতে পারে কি না পরীক্ষা করতে চাই।",
+            "breadStudy": {
+              "cuts": [
+                {
+                  "label": "মাঝের পাউরুটির টুকরোটা তুলে নিন",
+                  "note": "পুরো টুকরোটা সরিয়ে বার্গারটা আবার জোড়া দিন।"
+                },
+                {
+                  "label": "ওপরের আর নিচের বান পাতলা করুন",
+                  "note": "মাঝের টুকরোটা রাখুন। ওপরের আর নিচের বানের ভেতরের দিক থেকে একটা করে পাতলা পরত কেটে নিন।"
+                }
+              ],
+              "weight": "দুই ক্ষেত্রেই কেটে নেওয়া পাউরুটির ওজন সমান।",
+              "fillings": "ভেতরের স্তরগুলো একই ক্রমে থাকে।",
+              "prompt": "এবার চেখে দেখুন",
+              "questions": {
+                "recognition": {
+                  "label": "আসলটার মতো লাগে?",
+                  "note": "আগে স্বাদ মিলিয়ে দেখুন। তারপর ভাবুন, স্বাদ থেকে বুঝতে পারতেন কি এটা বিগ ম্যাক?"
+                },
+                "stability": {
+                  "label": "হাতে নিলে ঠিকঠাক থাকে?",
+                  "note": "প্রতিটি বার্গার একইভাবে তুলে এক কামড় দিন। ভেতরের স্তরগুলো কি পিছলে বেরিয়ে আসে?"
+                },
+                "preference": {
+                  "label": "কোনটা অর্ডার করবেন?",
+                  "note": "যেটা আবার খেতে ইচ্ছে করবে, সেটাই বেছে নিন। অন্যটার স্বাদ আসলটার বেশি কাছাকাছি হলেও ক্ষতি নেই।"
+                }
+              }
+            },
             "tags": [
               "প্রসঙ্গ সংকোচন",
               "অ্যাবলেশন পরীক্ষা",

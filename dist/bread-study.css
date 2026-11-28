@@ -1,0 +1,113 @@
+.research-grid > .research-card.bread-study {
+  --bread-art: url('./assets/research/bread-study/bread-gestures-1440.webp');
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: clamp(20px, 2vw, 30px) clamp(12px, 3vw, 44px) 26px;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+}
+.bread-heading {
+  display: grid;
+  grid-template-columns: minmax(0, auto) 58px;
+  grid-template-areas: "title icon" "subtitle icon";
+  align-items: center;
+  gap: 5px 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  direction: ltr;
+  text-align: right;
+}
+.bread-study .bread-heading h3 {
+  grid-area: title;
+  margin: 0;
+  font: 400 clamp(33px, 3.2vw, 45px)/1.15 var(--serif);
+  text-wrap: balance;
+}
+.bread-heading :is(h3, .research-subtitle) { unicode-bidi: plaintext; }
+.bread-heading .research-card-top { grid-area: icon; min-height: 0; margin: 0; }
+.bread-heading .research-illustration { width: 58px; height: 60px; margin: 0; }
+.bread-heading .research-subtitle { grid-area: subtitle; margin: 0; color: var(--muted); }
+.bread-study :is(.bread-lede, .bread-method) {
+  max-inline-size: 70ch;
+  margin-block: 19px 0;
+  color: var(--ink);
+  font: 400 clamp(17px, 1.35vw, 19px)/1.7 var(--sans);
+  text-wrap: pretty;
+}
+.bread-study .bread-method { font-size: 16px; }
+.bread-figure { max-width: 790px; margin: clamp(20px, 2.6vw, 36px) auto; }
+.bread-figure picture, .bread-gestures { display: block; width: 100%; height: auto; }
+:root[data-theme='dark'] .bread-gestures {
+  mask-image: var(--bread-art), var(--bread-art);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+  filter: saturate(.86) brightness(.94);
+}
+.bread-captions {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  margin-top: 9px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.bread-captions > div { padding-inline: 6px; }
+.bread-captions strong {
+  color: var(--ink);
+  font: 500 clamp(17px, 1.7vw, 21px)/1.4 var(--sans);
+}
+.bread-captions p, .bread-weigh {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font: 400 15px/1.5 var(--sans);
+  text-wrap: pretty;
+}
+.bread-weigh { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 19px; }
+.bread-weigh img { width: 76px; height: auto; flex-shrink: 0; }
+.bread-weigh strong { font-weight: 500; color: var(--accent); }
+.bread-tasting { min-inline-size: 0; border: 0; margin: 20px 0 0; padding: 0; }
+.bread-tasting legend { padding: 0; color: var(--ink); font: 400 21px/1.45 var(--serif); }
+.bread-choices { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.bread-choices input {
+  position: absolute; width: 1px; height: 1px; margin: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.bread-choices label {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 38px; cursor: pointer; color: var(--muted); font: 400 15px/1.45 var(--sans);
+}
+.bread-choices label::before {
+  content: ''; width: 12px; height: 12px; flex: none; box-sizing: border-box;
+  border: 1px solid currentColor; border-radius: 50%;
+}
+.bread-choices input:checked + label { color: var(--accent); }
+.bread-choices input:checked + label::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--paper); }
+.bread-choices input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bread-choices .bread-answer {
+  display: none; flex-basis: 100%; max-inline-size: 68ch;
+  margin: 3px 0 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--accent);
+  color: var(--ink); font: 400 16px/1.6 var(--sans); text-wrap: pretty;
+}
+#bread-recognition:checked ~ #bread-note-recognition,
+#bread-stability:checked ~ #bread-note-stability,
+#bread-preference:checked ~ #bread-note-preference { display: block; }
+@media (max-width: 600px) {
+  .research-grid > .research-card.bread-study {
+    --bread-art: url('./assets/research/bread-study/bread-gestures-760.webp');
+    padding: 19px 0;
+  }
+  .bread-heading { grid-template-columns: minmax(0, auto) 41px; gap: 4px 9px; }
+  .bread-heading .research-illustration { width: 41px; height: 44px; }
+  .bread-study .bread-heading h3 { font-size: clamp(26px, 6.8vw, 32px); }
+  .bread-captions p, .bread-weigh { font-size: 13px; }
+  .bread-weigh { gap: 8px; }
+  .bread-weigh img { width: 57px; }
+  .bread-choices { column-gap: 15px; }
+  .bread-choices label { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .bread-choices input:checked + label { text-decoration: underline; }
+  .bread-choices input:focus-visible + label { outline-color: Highlight; }
+}

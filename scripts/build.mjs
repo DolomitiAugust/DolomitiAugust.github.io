@@ -18,7 +18,8 @@ const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 const pageAssets = [
   ['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'],
   ['appVersion', 'app.js'], ['triptychStyleVersion', 'triptych.css'], ['triptychScriptVersion', 'triptych.js'],
-  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js']
+  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js'],
+  ['breadStudyStyleVersion', 'bread-study.css']
 ].filter(([key]) => template.includes('{{' + key + '}}'));
 const assetVersions = Object.fromEntries(await Promise.all(pageAssets.map(async ([key, file]) =>
   [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)]
@@ -108,11 +109,17 @@ for (const key of ['github', 'linkedin', 'siteUrl']) {
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
 const renderAbout = items => items.map(text => `<p>${withWordmark(text)}</p>`).join('\n');
+// The reusable template omits the personal research stylesheet and renderer.
+const renderBreadStudy = template.includes('{{breadStudyStyleVersion}}')
+  ? (await import('./bread-study.mjs')).renderBreadStudy
+  : null;
 const renderResearch = (items, strings) => items.map(item => {
   const key = escape(item.className);
   const details = item.details;
   if (!details?.approach || !details?.evaluation) throw new Error(`Missing research details: ${item.title}`);
-  return `<article class="research-card ${key}"><div class="research-card-top">${illustration(item.className, 'research-illustration')}</div><h3 id="research-title-${key}">${escape(item.title)}</h3><p class="research-subtitle">${escape(item.subtitle)}</p><p class="research-description">${escape(item.description)}</p><div class="tags">${item.tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div><button class="research-more" type="button" data-research-key="${key}" aria-expanded="false" aria-controls="research-details-${key}" aria-describedby="research-title-${key}"><span data-research-label>${escape(strings.researchMore)}</span><span class="research-more-icon" aria-hidden="true"></span></button><div class="research-details" id="research-details-${key}" role="region" aria-labelledby="research-title-${key}" hidden><div class="research-details-content"><div class="research-detail"><h4>${escape(strings.researchApproach)}</h4><p>${escape(details.approach)}</p></div><div class="research-detail"><h4>${escape(strings.researchEvaluation)}</h4><p>${escape(details.evaluation)}</p></div></div></div></article>`;
+  const heading = `<div class="research-card-top">${illustration(item.className, 'research-illustration')}</div><h3 id="research-title-${key}">${escape(item.title)}</h3><p class="research-subtitle">${escape(item.subtitle)}</p>`;
+  if (renderBreadStudy && item.breadStudy) return renderBreadStudy(item, heading, escape);
+  return `<article class="research-card ${key}">${heading}<p class="research-description">${escape(item.description)}</p><div class="tags">${item.tags.map(tag => `<span>${escape(tag)}</span>`).join('')}</div><button class="research-more" type="button" data-research-key="${key}" aria-expanded="false" aria-controls="research-details-${key}" aria-describedby="research-title-${key}"><span data-research-label>${escape(strings.researchMore)}</span><span class="research-more-icon" aria-hidden="true"></span></button><div class="research-details" id="research-details-${key}" role="region" aria-labelledby="research-title-${key}" hidden><div class="research-details-content"><div class="research-detail"><h4>${escape(strings.researchApproach)}</h4><p>${escape(details.approach)}</p></div><div class="research-detail"><h4>${escape(strings.researchEvaluation)}</h4><p>${escape(details.evaluation)}</p></div></div></div></article>`;
 }).join('\n');
 const renderSkills = items => items.map(item => `<li class="skill-badge">${skillIcons.get(item.badge)}<span lang="en" dir="ltr">${escape(item.name)}</span></li>`).join('\n');
 const renderEducation = items => items.map(item => `<article class="education-item${item.current ? ' current' : ''}"><div class="education-meta"><span class="education-dates">${escape(item.dates)}</span><span class="education-degree">${escape(item.degree)}</span></div><h3>${escape(item.school)}</h3><p class="school-abbr" lang="en">${escape(item.abbr)}</p><p class="education-note">${escape(item.note)}</p></article>`).join('\n');

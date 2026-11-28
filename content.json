@@ -45,14 +45,43 @@
     {
       "title": "Is the middle bun a redundant token?",
       "subtitle": "McDonald's Big Mac · LLMs & structured ablation",
-      "description": "Is a McDonald's Big Mac still a Big Mac with one less bun? Borrowing from context compression and ablation studies, I want to separate the middle bun’s contribution by quantity from its role in the stack, and test whether LLMs can predict the changes in taste and stability.",
+      "description": "Lift out the middle slice and the two patties sit closer together. If the same weight of bread came off the outer buns instead, would the next bite taste the same?",
+      "breadStudy": {
+        "cuts": [
+          {
+            "label": "Lift out the middle slice",
+            "note": "Remove the whole slice, then close the burger."
+          },
+          {
+            "label": "Trim the outer buns",
+            "note": "Keep the middle slice. Shave the inner faces of the top and bottom buns."
+          }
+        ],
+        "weight": "The removed portions weigh the same.",
+        "fillings": "The fillings stay in the same order.",
+        "prompt": "At the tasting table",
+        "questions": {
+          "recognition": {
+            "label": "Still a Big Mac?",
+            "note": "Compare the flavor with the original first. Then ask whether you would recognize it as a Big Mac."
+          },
+          "stability": {
+            "label": "Does it hold together?",
+            "note": "Pick up each burger and take a bite the same way. Do the fillings slide out?"
+          },
+          "preference": {
+            "label": "Which would you order again?",
+            "note": "Pick the one you would eat again, even if another tastes closer to the original."
+          }
+        }
+      },
       "tags": [
         "Context compression",
         "Ablation studies",
         "Multimodal evaluation"
       ],
       "details": {
-        "approach": "Compare the original, middle-bun removal, an equal bread reduction from the outer buns and reordered layers. Ask an LLM to predict performance from ingredient descriptions and cross-section images before tasting.",
+        "approach": "Before anyone tastes, I’d show a language model the ingredients and a cross-section of each burger and ask what would change. The original goes on the table as a reference. A fourth version keeps every ingredient and changes only the layer order.",
         "evaluation": "Rate flavor similarity, Big Mac identity, structural stability and personal preference separately, then compare them with model predictions. Tasting better and resembling the original are separate objectives."
       },
       "className": "burger"
