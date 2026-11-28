@@ -145,14 +145,14 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 
 @media (prefers-reduced-motion: no-preference) {
   .trip-stage:not([data-dragging], [data-seeking]) .trip-frame {
-    transition: transform 320ms cubic-bezier(.22, .74, .26, 1);
+    transition: transform var(--turn-duration, 320ms) var(--slide-ease, cubic-bezier(.22, .74, .26, 1));
   }
-  /* Keep the outgoing photograph near the center while the next one moves over it. */
-  .trip-stage:not([data-dragging], [data-seeking]) .trip-frame[data-leaving-center] {
-    transition-timing-function: cubic-bezier(.6, 0, .82, .4);
+  .trip-stage:not([data-seeking]) .photo-open {
+    transition: opacity calc(var(--turn-duration, 320ms) * .72) ease-out, transform 160ms ease-out;
   }
-  .trip-stage:not([data-seeking]) .photo-open { transition: opacity 230ms ease-out, transform 160ms ease-out; }
-  .trip-stage:not([data-seeking]) .photo-open img { transition: filter 230ms ease-out; }
+  .trip-stage:not([data-seeking]) .photo-open img {
+    transition: filter calc(var(--turn-duration, 320ms) * .72) ease-out;
+  }
   .trip-frame[data-slot="0"] .photo-open:focus-visible { transform: translateY(-2px); }
   @media (hover: hover) {
     .trip-stage:not([data-dragging]) .trip-frame[data-slot="0"] .photo-open:hover { transform: translateY(-2px); }

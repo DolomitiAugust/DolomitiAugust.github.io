@@ -57,6 +57,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   let warmTimer;
   let inView = false;
   let queuedTurns = 0;
+  let lastTurnTime = -Infinity;
   let turnVersion = 0;
 
   // After the stage settles, prepare only the next incoming wing at low priority.
@@ -155,11 +156,57 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     return frame;
   }
 
-  function show(index, {focus = false, instant = false} = {}) {
+  // Sample the usual cubic-bezier(.22, .74, .26, 1). The weight gently
+  // advances or delays the middle of the slide while preserving both endpoints.
+  function slideCurve(weight) {
+    const stops = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const a = 3 * (1 - t) ** 2 * t;
+      const b = 3 * (1 - t) * t ** 2;
+      const time = a * .22 + b * .26 + t ** 3;
+      const progress = a * .74 + b + t ** 3;
+      const adjusted = weight * progress / (1 - progress + weight * progress);
+      stops.push(adjusted.toFixed(5) + ' ' + (time * 100).toFixed(3) + '%');
+    }
+    return 'linear(' + stops.join(',') + ')';
+  }
+
+  function coordinateSlide(outgoing, incoming) {
+    if (!outgoing || !incoming) return;
+    const oldBox = outgoing.getBoundingClientRect();
+    const newBox = incoming.getBoundingClientRect();
+    const travel = Math.abs((newBox.left + newBox.right - oldBox.left - oldBox.right) / 2);
+    const scale = Number(getComputedStyle(stage).getPropertyValue('--side-scale'));
+    if (!travel || Math.min(outgoing.offsetWidth, incoming.offsetWidth) <= 6) return;
+
+    // Fraction of a slide for which each image still covers the midpoint.
+    // Include three pixels on each side for subpixel rounding.
+    const reach = width => (width - 6) / (2 * travel + (1 - scale) * width);
+    const from = reach(outgoing.offsetWidth);
+    const to = reach(incoming.offsetWidth);
+    if (from + to >= 1) return; // Both photographs can use the original curve.
+    if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+      outgoing.style.setProperty('--slide-ease', 'cubic-bezier(.6, 0, .82, .4)');
+      return;
+    }
+    // Balance the correction so the incoming and outgoing edges reach the
+    // middle together. Wider pairs need little or no change in timing.
+    const weight = Math.sqrt((1 - from) * (1 - to) / (from * to));
+    outgoing.style.setProperty('--slide-ease', slideCurve(1 / weight));
+    incoming.style.setProperty('--slide-ease', slideCurve(weight));
+  }
+
+  function show(index, {focus = false, instant = false, duration = 320} = {}) {
     const next = wrap(index);
     if (next === currentIndex) return;
     const step = Math.sign(index - currentIndex);
     const slide = currentIndex >= 0 && !instant && !reducedMotion.matches && Math.abs(index - currentIndex) === 1;
+    for (const frame of frames.values()) frame.style.removeProperty('--slide-ease');
+    if (slide) {
+      stage.style.setProperty('--turn-duration', duration + 'ms');
+      coordinateSlide(frames.get(currentIndex), frames.get(next));
+    }
     if (currentIndex >= 0) direction = step;
     currentIndex = next;
     if (!slide) stage.dataset.seeking = '';
@@ -203,7 +250,6 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         frame.removeAttribute('aria-hidden');
         button.style.removeProperty('opacity');
       }
-      frame.toggleAttribute('data-leaving-center', slide && frame.dataset.slot === '0' && offset !== 0);
       frame.dataset.slot = String(offset);
       const action = offset === 0 ? translate('albumEnlarge', 'Enlarge photograph')
         : offset < 0 ? translate('lightboxPrev', 'Previous photograph') : translate('lightboxNext', 'Next photograph');
@@ -230,6 +276,9 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
 
   function turn(step, focus = false) {
     if (size < 2) return;
+    const now = performance.now();
+    const duration = Math.max(110, Math.min(320, now - lastTurnTime));
+    lastTurnTime = now;
     queuedTurns += step;
     const version = ++turnVersion;
     async function advance() {
@@ -237,13 +286,10 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         const offset = Math.sign(queuedTurns);
         const next = currentIndex + offset;
         const incoming = frames.get(wrap(next))?.querySelector('img');
-        // Let each pair meet at the center. A burst speeds up the current slide
-        // instead of retargeting photographs that are still crossing the stage.
+        // Finish the current glide at its original speed. The next glide can
+        // follow the visitor's tapping rhythm from its first frame.
         const motion = stage.getAnimations({subtree:true}).filter(animation =>
           animation.transitionProperty === 'transform' && animation.effect.target.classList.contains('trip-frame'));
-        for (const animation of motion) {
-          if (animation.playbackRate < 3.5) animation.updatePlaybackRate(3.5);
-        }
         try {
           await Promise.all([incoming?.decode(), ...motion.map(animation => animation.finished.catch(() => {}))]);
         } catch {
@@ -257,7 +303,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         }
         if (version !== turnVersion || !stage.isConnected) return;
         queuedTurns -= offset;
-        show(next, {focus});
+        show(next, {focus, duration});
       }
     }
     advance();
