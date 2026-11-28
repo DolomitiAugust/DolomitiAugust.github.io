@@ -613,6 +613,7 @@
           fullImage = image;
         }
         fullImage.hidden = false;
+        if (!shownPreview) previewImage.hidden = true;
         if (shownPreview && !reducedMotion.matches) {
           detailAnimation = fullImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
         }

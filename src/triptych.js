@@ -59,6 +59,8 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   const wrap = index => (index % size + size) % size;
   let currentIndex = -1;
   let detailTimer;
+  let warmTimer;
+  let direction = 1;
   let inView = false;
   let queuedTurns = 0;
   let lastTurnTime = -Infinity;
@@ -126,51 +128,67 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     return tiny && decoded.has(tiny) ? tiny : null;
   }
 
-  function displaySize(frame, source, candidate, centerOnly) {
+  function displaySize(frame, source, candidate, centerOnly, priority = centerOnly ? 'high' : 'auto') {
     const button = frame.firstElementChild;
     const displayed = button.firstElementChild;
     if (displayed.srcset || Number(displayed.dataset.photoWidth) >= candidate.width) return;
     let jobs = upgrades.get(frame);
-    if (!jobs) { jobs = new Set(); upgrades.set(frame, jobs); }
-    if (jobs.has(candidate.url)) return;
-    jobs.add(candidate.url);
-    const image = stageImage(source);
-    image.dataset.photoWidth = String(candidate.width);
-    image.fetchPriority = centerOnly ? 'high' : 'auto';
-    image.src = candidate.url;
-    decodeImage(image).then(() => {
+    if (!jobs) { jobs = new Map(); upgrades.set(frame, jobs); }
+    let job = jobs.get(candidate.url);
+    if (!job) {
+      const image = stageImage(source);
+      image.dataset.photoWidth = String(candidate.width);
+      image.fetchPriority = priority;
+      image.src = candidate.url;
+      job = {image, ready:decodeImage(image)};
+      jobs.set(candidate.url, job);
+    } else if (priority === 'high') {
+      job.image.fetchPriority = 'high';
+    }
+    return job.ready.then(() => {
       const current = button.firstElementChild;
       if (frame.isConnected && (!centerOnly || frame.dataset.slot === '0') &&
-          Number(current.dataset.photoWidth) < candidate.width) current.replaceWith(image);
+          Number(current.dataset.photoWidth) < candidate.width) current.replaceWith(job.image);
     }).catch(() => { /* The decoded preview remains on screen. */ })
       .finally(() => jobs.delete(candidate.url));
   }
 
-  function sharpenCenter() {
-    const frame = frames.get(currentIndex);
+  function sharpen(index, warming = false) {
+    const frame = frames.get(index);
     if (!inView || lightbox?.open || !frame || !frame.clientWidth) return;
-    const source = photos[currentIndex].image;
+    const source = photos[index].image;
     const sizes = candidatesFor(source);
     const pixels = frame.clientWidth * window.devicePixelRatio;
     const target = canPrefetchPhotos()
       ? sizes.find(candidate => candidate.width >= pixels) || sizes[sizes.length - 1]
       : sizes[0];
-    displaySize(frame, source, target, true);
+    return displaySize(frame, source, target, !warming, warming ? 'low' : 'high');
   }
 
   function prepareVisible(fast = false) {
     clearTimeout(detailTimer);
+    clearTimeout(warmTimer);
     if (!inView || lightbox?.open || currentIndex < 0 || !stage.isConnected) return;
-    for (const offset of offsets) {
-      const index = wrap(currentIndex + offset);
-      const frame = frames.get(index);
-      if (!frame) continue;
-      if (offset || fast) displaySize(frame, photos[index].image, candidatesFor(photos[index].image)[0], false);
-    }
-    // Tiny versions use no network and can already be decoded for the next turn.
     for (const offset of [-2, 2]) tinyImage(wrap(currentIndex + offset));
-    if (fast) detailTimer = setTimeout(sharpenCenter, 140);
-    else sharpenCenter();
+    // During a burst every real preview is immediately available. Give bandwidth
+    // to the photograph the visitor settles on, then improve the blurred wings.
+    if (fast) { detailTimer = setTimeout(prepareVisible, 115); return; }
+    const selected = currentIndex;
+    Promise.resolve(sharpen(selected)).then(() => {
+      if (selected !== currentIndex || !inView || !stage.isConnected || lightbox?.open) return;
+      for (const offset of offsets) {
+        const index = wrap(selected + offset);
+        const frame = frames.get(index);
+        if (offset && frame) displaySize(frame, photos[index].image, candidatesFor(photos[index].image)[0], false);
+      }
+      if (size > 1 && canPrefetchPhotos() && navigator.connection?.effectiveType !== '3g') {
+        warmTimer = setTimeout(() => {
+          if (inView && stage.isConnected && !document.hidden && !lightbox?.open && currentIndex === selected) {
+            sharpen(wrap(selected + direction), true);
+          }
+        }, 400);
+      }
+    });
   }
 
   const resumeStage = () => prepareVisible();
@@ -281,6 +299,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       }
       if (interrupted.length) stage.getBoundingClientRect();
     }
+    if (currentIndex >= 0) direction = step;
     currentIndex = next;
     if (!slide) stage.dataset.seeking = '';
 
@@ -517,6 +536,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       observer?.disconnect();
       resizeObserver?.disconnect();
       lightbox?.removeEventListener('close', resumeStage);
+      clearTimeout(warmTimer);
       clearTimeout(detailTimer);
     }
   };
