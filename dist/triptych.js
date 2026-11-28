@@ -1,4 +1,4 @@
-function createLifeTriptych(album, links, {selectedId, translate, reducedMotion, openPhoto, canPrefetchPhotos, loadPhoto}) {
+function createLifeTriptych(album, links, {selectedId, translate, reducedMotion, openPhoto, canPrefetchPhotos}) {
   const panel = album.querySelector('#album-display');
   const photos = links.map(link => ({
     link,
@@ -50,6 +50,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   const frames = new Map();
   const departures = new Map();
   const upgrades = new WeakMap();
+  const lightbox = album.ownerDocument.getElementById('lightbox');
   const inlinePhotos = JSON.parse(album.querySelector('#album-instant-previews')?.textContent || '{}');
   const tinyImages = new Map();
   const decoding = new WeakMap();
@@ -57,7 +58,6 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   const offsets = size > 2 ? [-1, 0, 1] : size === 2 ? [0, 1] : [0];
   const wrap = index => (index % size + size) % size;
   let currentIndex = -1;
-  let direction = 1;
   let detailTimer;
   let inView = false;
   let queuedTurns = 0;
@@ -148,7 +148,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
 
   function sharpenCenter() {
     const frame = frames.get(currentIndex);
-    if (!inView || !frame || !frame.clientWidth) return;
+    if (!inView || lightbox?.open || !frame || !frame.clientWidth) return;
     const source = photos[currentIndex].image;
     const sizes = candidatesFor(source);
     const pixels = frame.clientWidth * window.devicePixelRatio;
@@ -160,7 +160,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
 
   function prepareVisible(fast = false) {
     clearTimeout(detailTimer);
-    if (!inView || currentIndex < 0 || !stage.isConnected) return;
+    if (!inView || lightbox?.open || currentIndex < 0 || !stage.isConnected) return;
     for (const offset of offsets) {
       const index = wrap(currentIndex + offset);
       const frame = frames.get(index);
@@ -173,6 +173,8 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     else sharpenCenter();
   }
 
+  const resumeStage = () => prepareVisible();
+  lightbox?.addEventListener('close', resumeStage);
   const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(() => {
     if (inView) prepareVisible();
   }) : null;
@@ -279,7 +281,6 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       }
       if (interrupted.length) stage.getBoundingClientRect();
     }
-    if (currentIndex >= 0) direction = step;
     currentIndex = next;
     if (!slide) stage.dataset.seeking = '';
 
@@ -515,6 +516,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     destroy() {
       observer?.disconnect();
       resizeObserver?.disconnect();
+      lightbox?.removeEventListener('close', resumeStage);
       clearTimeout(detailTimer);
     }
   };

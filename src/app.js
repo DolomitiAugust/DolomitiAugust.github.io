@@ -390,7 +390,7 @@
     triptych?.destroy();
     if (album && typeof createLifeTriptych === 'function' && photoLinks.length) {
       triptych = createLifeTriptych(album, photoLinks, {
-        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, canPrefetchPhotos, loadPhoto
+        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, canPrefetchPhotos
       });
       if (triptych) return;
     }
