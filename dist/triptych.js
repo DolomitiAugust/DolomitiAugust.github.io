@@ -274,6 +274,28 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     show(index, options);
   }
 
+  // When another turn is queued, skip only the last two pixels of the easing
+  // tail. An isolated slide plays in full, and a moving frame never speeds up.
+  function finishGlide(version) {
+    const slides = stage.getAnimations({subtree:true}).filter(animation =>
+      animation.transitionProperty === 'transform' && animation.effect.target.classList.contains('trip-frame'));
+    if (!slides.length) return;
+    const maxTravel = stage.clientWidth * .55; // includes the shift and the scaled image edge
+    return new Promise(resolve => {
+      function check() {
+        if (version !== turnVersion || !stage.isConnected) { resolve(); return; }
+        const moving = slides.filter(animation => animation.playState === 'running');
+        if (moving.some(animation => (1 - (animation.effect.getComputedTiming().progress ?? 0)) * maxTravel > 2)) {
+          requestAnimationFrame(check);
+          return;
+        }
+        for (const animation of moving) animation.finish();
+        resolve();
+      }
+      check();
+    });
+  }
+
   function turn(step, focus = false) {
     if (size < 2) return;
     const now = performance.now();
@@ -286,12 +308,8 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         const offset = Math.sign(queuedTurns);
         const next = currentIndex + offset;
         const incoming = frames.get(wrap(next))?.querySelector('img');
-        // Finish the current glide at its original speed. The next glide can
-        // follow the visitor's tapping rhythm from its first frame.
-        const motion = stage.getAnimations({subtree:true}).filter(animation =>
-          animation.transitionProperty === 'transform' && animation.effect.target.classList.contains('trip-frame'));
         try {
-          await Promise.all([incoming?.decode(), ...motion.map(animation => animation.finished.catch(() => {}))]);
+          await Promise.all([incoming?.decode(), finishGlide(version)]);
         } catch {
           // A thumbnail request can fail. Try the existing gallery thumbnail once.
           if (version !== turnVersion) return;
