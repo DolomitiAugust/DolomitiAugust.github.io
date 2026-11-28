@@ -90,7 +90,7 @@ const image = (id, description, escape) => `<img src="./assets/research/bun-stor
 export function renderBunStory(item, language, sketch, escape) {
   const lang = language === 'zh' ? 'zh' : 'en';
   const copy = text[lang];
-  const title = escape(item.title).replace(/是冗余\s*Token\s*吗[？?]/u, '<span class="bun-title-phrase">$&</span>');
+  const title = escape(item.title).replace(/(中间面包)(是冗余\s*Token\s*吗[？?])/u, '<span class="bun-title-phrase">$1</span><wbr><span class="bun-title-phrase">$2</span>');
   const paragraphs = items => items.map(value => `<p>${escape(value)}</p>`).join('');
   const specimens = copy.samples.map(([label, reason, alt], index) => {
     const id = sampleIds[index];
