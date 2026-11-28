@@ -43,6 +43,7 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
   --frame-w: 48cqw;
   --frame-h: calc(var(--stage-height) - 34px);
   --side-scale: .72;
+  --side-blur: 6px;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -96,7 +97,7 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 .trip-frame[data-slot="0"] .photo-open { cursor: zoom-in; }
 .trip-stage[data-dragging] .photo-open { cursor: grabbing; }
 .trip-frame:is([data-slot="-1"], [data-slot="1"]) .photo-open { opacity: .84; }
-.trip-frame:not([data-slot="0"]) .photo-open img { filter: blur(1.2px); }
+.trip-frame:not([data-slot="0"]) .photo-open img { filter: blur(var(--side-blur)); }
 .trip-frame .photo-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .trip-meta {
@@ -142,10 +143,6 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
   white-space: nowrap;
 }
 
-@media (hover: hover) {
-  .trip-frame:is([data-slot="-1"], [data-slot="1"]) .photo-open:hover img { filter: blur(.5px); }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .trip-stage:not([data-dragging], [data-seeking]) .trip-frame {
     transition: transform 320ms cubic-bezier(.22, .74, .26, 1);
@@ -165,6 +162,7 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
     --frame-w: 57cqw;
     --frame-h: calc(var(--stage-height) - 28px);
     --side-scale: .55;
+    --side-blur: 5px;
   }
   .trip-meta { inline-size: min(100%, 32ch); margin-block-start: 8px; }
 }

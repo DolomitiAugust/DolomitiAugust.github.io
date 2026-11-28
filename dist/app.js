@@ -387,9 +387,10 @@
   function bindGallery() {
     photoCards = [...document.querySelectorAll('.photo-card')];
     photoLinks = [...document.querySelectorAll('.photo-link')];
+    triptych?.destroy();
     if (album && typeof createLifeTriptych === 'function' && photoLinks.length) {
       triptych = createLifeTriptych(album, photoLinks, {
-        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, bindPhotoIntent
+        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, canPrefetchPhotos, loadPhoto
       });
       if (triptych) return;
     }
@@ -567,7 +568,9 @@
     // The already downloaded thumbnail appears in this same frame, even offline.
     previewImage.width = thumbnail.naturalWidth || Number(thumbnail.getAttribute('width'));
     previewImage.height = thumbnail.naturalHeight || Number(thumbnail.getAttribute('height'));
-    previewImage.src = thumbnail.currentSrc || thumbnail.src;
+    // A promoted wing's larger candidate may still be loading. Its original
+    // src points to the small image already shown on the stage.
+    previewImage.src = (thumbnail.naturalWidth && thumbnail.currentSrc) || thumbnail.src;
     photoVisual.setAttribute('aria-label', thumbnail.alt);
     fullImage.hidden = true;
     fullImage.removeAttribute('src');
@@ -601,7 +604,7 @@
       if (!reducedMotion.matches) {
         detailAnimation = fullImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
       }
-      prefetchNeighbours(request);
+      if (!triptych) prefetchNeighbours(request);
     }).catch(() => { /* Keep the usable preview when a full-size request fails. */ });
   }
 

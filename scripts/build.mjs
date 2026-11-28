@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile, access } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, access, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -66,6 +66,30 @@ async function photoSize(name) {
   throw new Error(`Cannot read photo dimensions: ${name}`);
 }
 const photoSizes = new Map(await Promise.all(data.gallery.map(async item => [item.image, await photoSize(item.image)])));
+const albumDir = './assets/photos/album';
+const albumFiles = new Set(await readdir(resolve(root, 'dist', albumDir)).catch(error => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+}));
+function albumPhoto(name, edge) {
+  const file = `${name}-${edge}.webp`;
+  return albumFiles.has(file) ? `${albumDir}/${file}` : '';
+}
+
+function heroSources(name) {
+  const stage = albumPhoto(name, 1120);
+  if (!stage || !photoSizes.has(name)) return '';
+  const [width, height] = photoSizes.get(name);
+  const widthAt = edge => Math.round(edge * width / Math.max(width, height));
+  const preview = albumPhoto(name, 360);
+  const candidates = [
+    preview && `${preview} ${widthAt(360)}w`,
+    `${photoPath(name, true)} ${width}w`,
+    `${stage} ${widthAt(1120)}w`
+  ].filter(Boolean);
+  return `srcset="${candidates.join(', ')}" sizes="(max-width: 760px) min(calc(100vw - 56px), 504px), (max-width: 1100px) calc(50vw - 68px), min(calc(50vw - 100px), 508px)"`;
+}
+
 const galleryOrder = data.gallery.map(item => item.image);
 
 // Translations follow image identity, never an independent positional index.
@@ -95,7 +119,10 @@ const hobbyIllustrations = { '↗': 'badminton', '⌁': 'travel', '◡': 'cookin
 const renderHobbies = items => items.map(item => `<article class="hobby">${illustration(hobbyIllustrations[item.symbol], 'hobby-illustration')}<div class="hobby-title"><h3>${escape(item.title)}</h3></div><p>${escape(item.description)}</p></article>`).join('\n');
 const renderGallery = items => items.map((item, i) => {
   const [width, height] = photoSizes.get(item.image);
-  return `<figure class="photo-card" data-photo="${escape(item.image)}"><a class="photo-link" href="${photoPath(item.image)}" data-caption="${escape(item.caption)}" data-title="${escape(item.title)}" aria-label="${escape(item.title)}"><img src="${photoPath(item.image, true)}" alt="${escape(item.alt)}" width="${width}" height="${height}" style="object-position:${escape(item.position)}" loading="lazy" decoding="async"><span class="expand-icon" aria-hidden="true">${uiIcon('external')}</span></a><figcaption><div class="photo-caption-copy"><span class="photo-title">${escape(item.title)}</span><p class="photo-caption">${escape(item.caption)}</p></div><span class="photo-number">${String(i+1).padStart(2,'0')}</span></figcaption></figure>`;
+  const preview = albumPhoto(item.image, 360);
+  const stage = albumPhoto(item.image, 1120);
+  const sources = (preview ? ` data-preview-src="${preview}"` : '') + (stage ? ` data-stage-src="${stage}"` : '');
+  return `<figure class="photo-card" data-photo="${escape(item.image)}"><a class="photo-link" href="${photoPath(item.image)}" data-caption="${escape(item.caption)}" data-title="${escape(item.title)}" aria-label="${escape(item.title)}"><img src="${photoPath(item.image, true)}"${sources} alt="${escape(item.alt)}" width="${width}" height="${height}" style="object-position:${escape(item.position)}" loading="lazy" decoding="async"><span class="expand-icon" aria-hidden="true">${uiIcon('external')}</span></a><figcaption><div class="photo-caption-copy"><span class="photo-title">${escape(item.title)}</span><p class="photo-caption">${escape(item.caption)}</p></div><span class="photo-number">${String(i+1).padStart(2,'0')}</span></figcaption></figure>`;
 }).join('\n');
 
 const SOCIAL_ICONS = {
@@ -163,6 +190,7 @@ const values = {
   lifeIllustration: illustration('life', 'section-illustration'),
   toolsIllustration: illustration('tools', 'tools-illustration'),
   ...Object.fromEntries(Object.entries(data).filter(([, value]) => typeof value === 'string').map(([key, value]) => [key, escape(renderRuntimeText(value))])),
+  heroSources: heroSources(data.heroImage),
   headline: heroHeadline(data.headline),
   intro: paragraphs(data.intro),
   about: renderAbout(data.about),

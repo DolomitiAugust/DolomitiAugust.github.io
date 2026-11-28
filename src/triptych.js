@@ -1,4 +1,4 @@
-function createLifeTriptych(album, links, {selectedId, translate, reducedMotion, openPhoto, bindPhotoIntent}) {
+function createLifeTriptych(album, links, {selectedId, translate, reducedMotion, openPhoto, canPrefetchPhotos, loadPhoto}) {
   const panel = album.querySelector('#album-display');
   const photos = links.map(link => ({
     link,
@@ -52,8 +52,42 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   const offsets = size > 2 ? [-1, 0, 1] : size === 2 ? [0, 1] : [0];
   const wrap = index => (index % size + size) % size;
   let currentIndex = -1;
+  let direction = 1;
+  let warmTimer;
+  let inView = false;
+  let queuedTurns = 0;
+  let turnVersion = 0;
 
-  function newFrame(index) {
+  // After the stage settles, prepare only the next incoming wing at low priority.
+  function warmNextWing() {
+    clearTimeout(warmTimer);
+    if (!inView || size < 4) return;
+    warmTimer = setTimeout(() => {
+      if (!stage.isConnected || !inView || document.hidden || !canPrefetchPhotos() || navigator.connection?.effectiveType === '3g') return;
+      const image = photos[wrap(currentIndex + 2 * direction)].image;
+      loadPhoto(new URL(image.dataset.previewSrc || image.src, document.baseURI).href).catch(() => {});
+    }, 350);
+  }
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    warmNextWing();
+  }) : null;
+  observer?.observe(stage);
+
+  function setCenterSource(image, source) {
+    if (image.srcset || !canPrefetchPhotos()) return;
+    const width = Number(source.getAttribute('width'));
+    const height = Number(source.getAttribute('height'));
+    const candidateWidth = edge => Math.max(1, Math.round(edge * width / Math.max(width, height)));
+    const candidates = [];
+    if (source.dataset.previewSrc) candidates.push(source.dataset.previewSrc + ' ' + candidateWidth(360) + 'w');
+    candidates.push(source.src + ' ' + width + 'w');
+    if (source.dataset.stageSrc) candidates.push(source.dataset.stageSrc + ' ' + candidateWidth(1120) + 'w');
+    image.sizes = 'auto, (max-width: 650px) 57vw, min(48vw, 560px)';
+    image.srcset = candidates.join(', ');
+  }
+
+  function newFrame(index, offset) {
     const photo = photos[index];
     const frame = element('figure', 'trip-frame');
     frame.dataset.photo = photo.id;
@@ -62,16 +96,22 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     const button = element('button', 'photo-open');
     button.type = 'button';
     button.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
-    const image = photo.image.cloneNode(false);
+    const image = new Image();
+    image.width = Number(photo.image.getAttribute('width'));
+    image.height = Number(photo.image.getAttribute('height'));
+    image.alt = photo.image.alt;
+    image.style.objectPosition = photo.image.style.objectPosition;
+    image.loading = 'lazy';
+    image.decoding = 'async';
     image.draggable = false;
-    image.srcset = photo.image.src + ' 1x, ' + photo.link.href + ' 2x';
+    if (offset === 0) setCenterSource(image, photo.image);
+    image.src = photo.image.dataset.previewSrc || photo.image.src;
     button.append(image);
     button.addEventListener('click', event => {
       const slot = Number(frame.dataset.slot);
       if (slot === 0) openPhoto(index, button);
-      else show(currentIndex + slot, {focus: event.detail === 0});
+      else turn(slot, event.detail === 0);
     });
-    bindPhotoIntent(button, photo.link);
     frame.append(button);
     return frame;
   }
@@ -81,6 +121,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     if (next === currentIndex) return;
     const step = Math.sign(index - currentIndex);
     const slide = currentIndex >= 0 && !instant && !reducedMotion.matches && Math.abs(index - currentIndex) === 1;
+    if (currentIndex >= 0) direction = step;
     currentIndex = next;
     if (!slide) stage.dataset.seeking = '';
 
@@ -110,7 +151,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       const id = wrap(next + offset);
       let frame = frames.get(id);
       if (!frame) {
-        frame = newFrame(id);
+        frame = newFrame(id, offset);
         frame.dataset.slot = String(slide ? offset + step : offset);
         if (offset < 0) stage.prepend(frame);
         else stage.append(frame);
@@ -124,6 +165,8 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         button.style.removeProperty('opacity');
       }
       frame.dataset.slot = String(offset);
+      // Promote the existing wing in place so the browser can keep painting its preview.
+      if (offset === 0) setCenterSource(button.firstElementChild, photos[id].image);
       const action = offset === 0 ? translate('albumEnlarge', 'Enlarge photograph')
         : offset < 0 ? translate('lightboxPrev', 'Previous photograph') : translate('lightboxNext', 'Next photograph');
       button.setAttribute('aria-label', action + ' · ' + photos[id].title);
@@ -137,14 +180,42 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       delete stage.dataset.seeking;
     }
     if (focus) frames.get(next).firstElementChild.focus({preventScroll:true});
+    warmNextWing();
+  }
+
+  function seek(index, options) {
+    queuedTurns = 0;
+    ++turnVersion;
+    show(index, options);
+  }
+
+  function turn(step, focus = false) {
+    if (size < 2) return;
+    queuedTurns += step;
+    const version = ++turnVersion;
+    function advance() {
+      if (version !== turnVersion || !queuedTurns || !stage.isConnected) return;
+      const offset = Math.sign(queuedTurns);
+      const next = currentIndex + offset;
+      const incoming = frames.get(wrap(next))?.querySelector('img');
+      // Keep the last photograph visible if rapid navigation catches a loading wing.
+      if (incoming && !incoming.srcset && !incoming.complete) {
+        incoming.decode().then(advance, () => { if (incoming.complete) advance(); });
+        return;
+      }
+      queuedTurns -= offset;
+      show(next, {focus});
+      if (queuedTurns) requestAnimationFrame(advance);
+    }
+    advance();
   }
 
   stage.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const keys = {ArrowLeft:currentIndex - 1, ArrowRight:currentIndex + 1, Home:0, End:size - 1};
-    if (!Object.hasOwn(keys, event.key)) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') turn(event.key === 'ArrowLeft' ? -1 : 1, true);
+    else if (event.key === 'Home' || event.key === 'End') seek(event.key === 'Home' ? 0 : size - 1, {focus:true});
+    else return;
     event.preventDefault();
-    show(keys[event.key], {focus:true});
   });
 
   // Consume deliberate horizontal gestures, leaving pinch and vertical scrolling native.
@@ -168,7 +239,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     wheelDistance += Math.abs(sideways) * units;
     if (!wheelTurned && wheelDistance >= 32) {
       wheelTurned = true;
-      show(currentIndex + direction);
+      turn(direction);
     }
   }, {passive:false});
 
@@ -204,7 +275,7 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     if (!moved) return;
     blockClick = true;
     if (event.type === 'pointerup' && Math.abs(dx) > Math.min(65, stage.clientWidth * .1)) {
-      show(currentIndex + (dx < 0 ? 1 : -1));
+      turn(dx < 0 ? 1 : -1);
     }
   }
   stage.addEventListener('pointerup', endDrag);
@@ -227,6 +298,10 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   return {
     get currentId() { return photos[currentIndex].id; },
     get currentButton() { return frames.get(currentIndex).firstElementChild; },
-    select(index) { show(index, {instant:true}); }
+    select(index) { seek(index, {instant:true}); },
+    destroy() {
+      observer?.disconnect();
+      clearTimeout(warmTimer);
+    }
   };
 }
