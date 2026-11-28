@@ -147,11 +147,6 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     }
     image.src = photo.image.dataset.previewSrc || photo.image.src;
     button.append(image);
-    button.addEventListener('click', event => {
-      const slot = Number(frame.dataset.slot);
-      if (slot === 0) openPhoto(index, button);
-      else turn(slot, event.detail === 0);
-    });
     frame.append(button);
     return frame;
   }
@@ -402,12 +397,32 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     if (event.target === stage) endDrag(event);
   });
   stage.addEventListener('pointerleave', () => { if (drag && !drag.panning) drag = null; });
+  let lastWingClick = null;
   stage.addEventListener('click', event => {
-    if (!blockClick || !event.detail) return;
-    blockClick = false;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, true);
+    if (blockClick && event.detail) {
+      blockClick = false;
+      lastWingClick = null;
+      event.preventDefault();
+      return;
+    }
+    const frame = event.target.closest('.trip-frame');
+    let slot = Number(frame?.dataset.slot);
+    // A newly promoted photo may pass under a finger tapping the same wing.
+    // Keep that second tap on the wing; a tap in the center opens the original.
+    if (event.detail && lastWingClick && event.timeStamp - lastWingClick.time <= 320 &&
+        Math.hypot(event.clientX - lastWingClick.x, event.clientY - lastWingClick.y) <= 18) {
+      const box = stage.getBoundingClientRect();
+      const offset = event.clientX - (box.left + box.width / 2);
+      if (offset * lastWingClick.slot > frames.get(currentIndex).offsetWidth / 2) slot = lastWingClick.slot;
+    }
+    lastWingClick = null;
+    if (Math.abs(slot) === 1) {
+      if (event.detail) lastWingClick = {slot, x:event.clientX, y:event.clientY, time:event.timeStamp};
+      turn(slot, event.detail === 0);
+    } else if (slot === 0 && frame) {
+      openPhoto(currentIndex, frame.firstElementChild);
+    }
+  });
 
   const selected = photos.findIndex(photo => photo.id === selectedId);
   show(selected < 0 ? Math.min(1, size - 1) : selected);
