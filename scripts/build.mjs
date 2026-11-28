@@ -18,7 +18,8 @@ const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 const pageAssets = [
   ['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'],
   ['appVersion', 'app.js'], ['triptychStyleVersion', 'triptych.css'], ['triptychScriptVersion', 'triptych.js'],
-  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js']
+  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js'],
+  ['bunStoryStyleVersion', 'bun-story.css'], ['bunStoryScriptVersion', 'bun-story.js']
 ].filter(([key]) => template.includes('{{' + key + '}}'));
 const assetVersions = Object.fromEntries(await Promise.all(pageAssets.map(async ([key, file]) =>
   [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)]
@@ -108,7 +109,14 @@ for (const key of ['github', 'linkedin', 'siteUrl']) {
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
 const renderAbout = items => items.map(text => `<p>${withWordmark(text)}</p>`).join('\n');
-const renderResearch = (items, strings) => items.map(item => {
+// Personal research is absent from the anonymous template and its build inputs.
+const renderBunStory = template.includes('{{bunStoryScriptVersion}}')
+  ? (await import('./bun-story.mjs')).renderBunStory
+  : null;
+const renderResearch = (items, strings, language = 'en') => items.map(item => {
+  if (item.className === 'burger' && renderBunStory) {
+    return renderBunStory(item, language, illustration('burger', 'research-illustration'), escape);
+  }
   const key = escape(item.className);
   const details = item.details;
   if (!details?.approach || !details?.evaluation) throw new Error(`Missing research details: ${item.title}`);
@@ -227,7 +235,7 @@ for (const [code, entry] of Object.entries(i18n.translations || {})) {
     strings: entry.strings || {},
     sections: {
       about: renderAbout(content.about || []),
-      research: renderResearch(content.research, entry.strings),
+      research: renderResearch(content.research, entry.strings, code),
       education: renderEducation(content.education || []),
       hobbies: renderHobbies(content.hobbies || []),
       gallery: renderGallery(orderedGallery(content.gallery || [], code))
