@@ -50,31 +50,27 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   const frames = new Map();
   const departures = new Map();
   const upgrades = new WeakMap();
+  const inlinePhotos = JSON.parse(album.querySelector('#album-instant-previews')?.textContent || '{}');
+  const tinyImages = new Map();
+  const decoding = new WeakMap();
+  const decoded = new WeakSet();
   const offsets = size > 2 ? [-1, 0, 1] : size === 2 ? [0, 1] : [0];
   const wrap = index => (index % size + size) % size;
   let currentIndex = -1;
   let direction = 1;
-  let warmTimer;
+  let detailTimer;
   let inView = false;
   let queuedTurns = 0;
   let lastTurnTime = -Infinity;
   let turnVersion = 0;
 
-  // After the stage settles, prepare only the next incoming wing at low priority.
-  function warmNextWing() {
-    clearTimeout(warmTimer);
-    if (!inView || size < 4) return;
-    warmTimer = setTimeout(() => {
-      if (!stage.isConnected || !inView || document.hidden || !canPrefetchPhotos() || navigator.connection?.effectiveType === '3g') return;
-      const image = photos[wrap(currentIndex + 2 * direction)].image;
-      loadPhoto(new URL(image.dataset.previewSrc || image.src, document.baseURI).href).catch(() => {});
-    }, 350);
-  }
+  // Start preparing the album a little before it scrolls into view.
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    if (inView) sharpenCenter();
-    warmNextWing();
-  }) : null;
+    if (inView) prepareVisible();
+    else clearTimeout(detailTimer);
+  }, {rootMargin:'320px 0px'}) : null;
+  inView = !observer;
   observer?.observe(stage);
 
   function candidatesFor(source) {
@@ -99,34 +95,86 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     return image;
   }
 
+  function decodeImage(image) {
+    if (decoded.has(image) && image.complete && image.naturalWidth) return;
+    if (!decoding.has(image)) {
+      const promise = image.decode().then(() => { decoded.add(image); });
+      decoding.set(image, promise);
+      promise.then(() => decoding.delete(image), () => decoding.delete(image));
+    }
+    return decoding.get(image);
+  }
+
+  function tinyImage(index) {
+    const photo = photos[index];
+    const url = inlinePhotos[photo.id];
+    if (!url) return null;
+    if (!tinyImages.has(index)) {
+      const image = stageImage(photo.image);
+      image.src = url;
+      image.dataset.photoWidth = String(Math.round(112 * image.width / Math.max(image.width, image.height)));
+      tinyImages.set(index, image);
+      decodeImage(image)?.catch(() => {});
+    }
+    return tinyImages.get(index);
+  }
+
+  function instantPreview(index) {
+    const image = frames.get(index)?.querySelector('img');
+    if (image && decoded.has(image) && image.complete && image.naturalWidth) return image;
+    const tiny = tinyImage(index);
+    return tiny && decoded.has(tiny) ? tiny : null;
+  }
+
+  function displaySize(frame, source, candidate, centerOnly) {
+    const button = frame.firstElementChild;
+    const displayed = button.firstElementChild;
+    if (displayed.srcset || Number(displayed.dataset.photoWidth) >= candidate.width) return;
+    let jobs = upgrades.get(frame);
+    if (!jobs) { jobs = new Set(); upgrades.set(frame, jobs); }
+    if (jobs.has(candidate.url)) return;
+    jobs.add(candidate.url);
+    const image = stageImage(source);
+    image.dataset.photoWidth = String(candidate.width);
+    image.fetchPriority = centerOnly ? 'high' : 'auto';
+    image.src = candidate.url;
+    decodeImage(image).then(() => {
+      const current = button.firstElementChild;
+      if (frame.isConnected && (!centerOnly || frame.dataset.slot === '0') &&
+          Number(current.dataset.photoWidth) < candidate.width) current.replaceWith(image);
+    }).catch(() => { /* The decoded preview remains on screen. */ })
+      .finally(() => jobs.delete(candidate.url));
+  }
+
   function sharpenCenter() {
     const frame = frames.get(currentIndex);
-    if (!frame || !canPrefetchPhotos()) return;
-    const current = frame.firstElementChild.firstElementChild;
-    // A newly created center already has responsive sources. A promoted wing
-    // keeps its decoded image mounted throughout the separate upgrade request.
-    if (current.srcset || !current.clientWidth) return;
+    if (!inView || !frame || !frame.clientWidth) return;
     const source = photos[currentIndex].image;
-    const candidates = candidatesFor(source);
-    const pixels = current.clientWidth * window.devicePixelRatio;
-    const target = candidates.find(candidate => candidate.width >= pixels) || candidates[candidates.length - 1];
-    const absoluteUrl = url => new URL(url, document.baseURI).href;
-    const displayed = candidates.find(candidate => absoluteUrl(candidate.url) === current.src);
-    if (displayed?.width >= target.width || upgrades.get(frame)?.src === absoluteUrl(target.url)) return;
-    const sharper = stageImage(source);
-    upgrades.set(frame, sharper);
-    sharper.src = target.url;
-    sharper.decode().then(() => {
-      if (upgrades.get(frame) === sharper && current.isConnected && frame.dataset.slot === '0') {
-        current.replaceWith(sharper);
-      }
-    }).catch(() => { /* Keep the displayed photo when an upgrade fails. */ }).finally(() => {
-      if (upgrades.get(frame) === sharper) upgrades.delete(frame);
-    });
+    const sizes = candidatesFor(source);
+    const pixels = frame.clientWidth * window.devicePixelRatio;
+    const target = canPrefetchPhotos()
+      ? sizes.find(candidate => candidate.width >= pixels) || sizes[sizes.length - 1]
+      : sizes[0];
+    displaySize(frame, source, target, true);
+  }
+
+  function prepareVisible(fast = false) {
+    clearTimeout(detailTimer);
+    if (!inView || currentIndex < 0 || !stage.isConnected) return;
+    for (const offset of offsets) {
+      const index = wrap(currentIndex + offset);
+      const frame = frames.get(index);
+      if (!frame) continue;
+      if (offset || fast) displaySize(frame, photos[index].image, candidatesFor(photos[index].image)[0], false);
+    }
+    // Tiny versions use no network and can already be decoded for the next turn.
+    for (const offset of [-2, 2]) tinyImage(wrap(currentIndex + offset));
+    if (fast) detailTimer = setTimeout(sharpenCenter, 140);
+    else sharpenCenter();
   }
 
   const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(() => {
-    if (inView) sharpenCenter();
+    if (inView) prepareVisible();
   }) : null;
   resizeObserver?.observe(stage);
 
@@ -139,13 +187,19 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     const button = element('button', 'photo-open');
     button.type = 'button';
     button.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
-    const image = stageImage(photo.image);
-    image.loading = 'lazy';
-    if (offset === 0 && canPrefetchPhotos()) {
-      image.sizes = 'auto, (max-width: 650px) 61vw, min(51.5vw, 580px)';
-      image.srcset = candidatesFor(photo.image).map(({url, width}) => url + ' ' + width + 'w').join(', ');
+    const tiny = tinyImage(index);
+    const image = tiny || stageImage(photo.image);
+    if (!tiny) {
+      image.loading = inView ? 'eager' : 'lazy';
+      const sizes = candidatesFor(photo.image);
+      image.dataset.photoWidth = String(sizes[0].width);
+      if (offset === 0 && canPrefetchPhotos()) {
+        image.sizes = 'auto, (max-width: 650px) 61vw, min(51.5vw, 580px)';
+        image.srcset = sizes.map(({url, width}) => url + ' ' + width + 'w').join(', ');
+      }
+      image.src = sizes[0].url;
+      image.addEventListener('load', () => decodeImage(image)?.catch(() => {}), {once:true});
     }
-    image.src = photo.image.dataset.previewSrc || photo.image.src;
     button.append(image);
     frame.append(button);
     return frame;
@@ -167,20 +221,28 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     return 'linear(' + stops.join(',') + ')';
   }
 
-  function coordinateSlide(outgoing, incoming) {
+  function coordinateSlide(outgoing, incoming, step) {
     if (!outgoing || !incoming) return;
+    const box = stage.getBoundingClientRect();
+    const midpoint = (box.left + box.right) / 2;
     const oldBox = outgoing.getBoundingClientRect();
     const newBox = incoming.getBoundingClientRect();
-    const travel = Math.abs((newBox.left + newBox.right - oldBox.left - oldBox.right) / 2);
-    const scale = Number(getComputedStyle(stage).getPropertyValue('--side-scale'));
+    const style = getComputedStyle(stage);
+    const travel = box.width * Number(style.getPropertyValue('--wing-distance'));
+    const scale = Number(style.getPropertyValue('--side-scale'));
     if (!travel || Math.min(outgoing.offsetWidth, incoming.offsetWidth) <= 6) return;
 
-    // Fraction of a slide for which each image still covers the midpoint.
-    // Include three pixels on each side for subpixel rounding.
-    const reach = width => (width - 6) / (2 * travel + (1 - scale) * width);
-    const from = reach(outgoing.offsetWidth);
-    const to = reach(incoming.offsetWidth);
-    if (from + to >= 1) return; // Both photographs can use the original curve.
+    // Start at the actual painted edges, including a previous glide interrupted
+    // by another tap. Each picture has its own remaining distance to the center.
+    const forward = size > 2 ? step : -1;
+    const oldEdge = forward > 0 ? oldBox.right - midpoint : midpoint - oldBox.left;
+    const oldEnd = outgoing.offsetWidth * scale / 2 - travel;
+    const nearEdge = Math.max(newBox.left - midpoint, midpoint - newBox.right);
+    const halfWidth = incoming.offsetWidth / 2;
+    if (oldEnd >= 3 || nearEdge <= -3) return;
+    const from = Math.max(.001, Math.min(1, (oldEdge - 3) / (oldEdge - oldEnd)));
+    const to = (halfWidth - 3) / (nearEdge + halfWidth);
+    if (from + to >= 1) return;
     if (!CSS.supports('transition-timing-function', 'linear(0, 1)')) {
       outgoing.style.setProperty('--slide-ease', 'cubic-bezier(.6, 0, .82, .4)');
       return;
@@ -192,15 +254,30 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     incoming.style.setProperty('--slide-ease', slideCurve(weight));
   }
 
-  function show(index, {focus = false, instant = false, duration = 320} = {}) {
+  function show(index, {focus = false, instant = false, duration = 260} = {}) {
     const next = wrap(index);
     if (next === currentIndex) return;
     const step = Math.sign(index - currentIndex);
     const slide = currentIndex >= 0 && !instant && !reducedMotion.matches && Math.abs(index - currentIndex) === 1;
     for (const frame of frames.values()) frame.style.removeProperty('--slide-ease');
+    const interrupted = [];
     if (slide) {
+      const outgoing = frames.get(currentIndex);
+      const incoming = frames.get(next);
       stage.style.setProperty('--turn-duration', duration + 'ms');
-      coordinateSlide(frames.get(currentIndex), frames.get(next));
+      coordinateSlide(outgoing, incoming, step);
+      // CSS shortens a reversing transition. Pin an interrupted pair at its
+      // actual painted position so both start the new glide on the same clock.
+      for (const frame of [outgoing, incoming]) {
+        if (frame?.getAnimations().some(a => a.transitionProperty === 'transform')) {
+          interrupted.push([frame, getComputedStyle(frame).transform]);
+        }
+      }
+      for (const [frame, transform] of interrupted) {
+        frame.style.transition = 'none';
+        frame.style.transform = transform;
+      }
+      if (interrupted.length) stage.getBoundingClientRect();
     }
     if (currentIndex >= 0) direction = step;
     currentIndex = next;
@@ -250,7 +327,11 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
         : offset < 0 ? translate('lightboxPrev', 'Previous photograph') : translate('lightboxNext', 'Next photograph');
       button.setAttribute('aria-label', action + ' · ' + photos[id].title);
     }
-    sharpenCenter();
+    for (const [frame] of interrupted) {
+      frame.style.removeProperty('transition');
+      frame.style.removeProperty('transform');
+    }
+    prepareVisible(slide && duration < 180);
     const photo = photos[next];
     title.textContent = photo.title;
     caption.textContent = photo.caption;
@@ -260,7 +341,6 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       delete stage.dataset.seeking;
     }
     if (focus) frames.get(next).firstElementChild.focus({preventScroll:true});
-    warmNextWing();
   }
 
   function seek(index, options) {
@@ -269,32 +349,31 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
     show(index, options);
   }
 
-  // When another turn is queued, skip only the last two pixels of the easing
-  // tail. An isolated slide plays in full, and a moving frame never speeds up.
-  function finishGlide(version) {
-    const slides = stage.getAnimations({subtree:true}).filter(animation =>
-      animation.transitionProperty === 'transform' && animation.effect.target.classList.contains('trip-frame'));
-    if (!slides.length) return;
-    const maxTravel = stage.clientWidth * .55; // includes the shift and the scaled image edge
+  // The next tap can redirect the glide as soon as a decoded picture covers
+  // the middle. The frames at the far edges do not hold up navigation.
+  function waitForCover(incoming, version) {
+    const current = frames.get(currentIndex);
+    if (!current || !incoming || reducedMotion.matches || !stage.offsetWidth) return;
+    const bounds = stage.getBoundingClientRect();
+    const midpoint = (bounds.left + bounds.right) / 2;
+    function covered(frame) {
+      const rect = frame.getBoundingClientRect();
+      return rect.left <= midpoint - 3 && rect.right >= midpoint + 3;
+    }
+    if (covered(current) || covered(incoming)) return;
     return new Promise(resolve => {
       function check() {
-        if (version !== turnVersion || !stage.isConnected) { resolve(); return; }
-        const moving = slides.filter(animation => animation.playState === 'running');
-        if (moving.some(animation => (1 - (animation.effect.getComputedTiming().progress ?? 0)) * maxTravel > 2)) {
-          requestAnimationFrame(check);
-          return;
-        }
-        for (const animation of moving) animation.finish();
-        resolve();
+        if (version !== turnVersion || !stage.isConnected || covered(current) || covered(incoming)) resolve();
+        else requestAnimationFrame(check);
       }
-      check();
+      requestAnimationFrame(check);
     });
   }
 
   function turn(step, focus = false) {
     if (size < 2) return;
     const now = performance.now();
-    const duration = Math.max(110, Math.min(320, now - lastTurnTime));
+    const duration = Math.max(110, Math.min(260, now - lastTurnTime));
     lastTurnTime = now;
     queuedTurns += step;
     const version = ++turnVersion;
@@ -302,9 +381,10 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
       while (version === turnVersion && queuedTurns && stage.isConnected) {
         const offset = Math.sign(queuedTurns);
         const next = currentIndex + offset;
-        const incoming = frames.get(wrap(next))?.querySelector('img');
+        const nextFrame = frames.get(wrap(next));
+        const incoming = nextFrame?.querySelector('img');
         try {
-          await Promise.all([incoming?.decode(), finishGlide(version)]);
+          await Promise.all([incoming && decodeImage(incoming), waitForCover(nextFrame, version)]);
         } catch {
           // A thumbnail request can fail. Try the existing gallery thumbnail once.
           if (version !== turnVersion) return;
@@ -428,13 +508,14 @@ function createLifeTriptych(album, links, {selectedId, translate, reducedMotion,
   show(selected < 0 ? Math.min(1, size - 1) : selected);
   album.dataset.enhanced = 'true';
   return {
+    getInstantPreview: instantPreview,
     get currentId() { return photos[currentIndex].id; },
     get currentButton() { return frames.get(currentIndex).firstElementChild; },
     select(index) { seek(index, {instant:true}); },
     destroy() {
       observer?.disconnect();
       resizeObserver?.disconnect();
-      clearTimeout(warmTimer);
+      clearTimeout(detailTimer);
     }
   };
 }

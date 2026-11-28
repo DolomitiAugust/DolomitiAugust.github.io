@@ -39,7 +39,8 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 
 .trip-stage {
   --stage-height: clamp(280px, min(35.5vw, 49svh), 460px);
-  --step-x: 34cqw;
+  --wing-distance: .34;
+  --step-x: calc(var(--wing-distance) * 100cqw);
   --frame-w: 51.5cqw;
   --frame-h: calc(var(--stage-height) - 34px);
   --side-scale: .74;
@@ -162,7 +163,7 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 @media (max-width: 650px) {
   .trip-stage {
     --stage-height: clamp(204px, 59vw, 316px);
-    --step-x: 39cqw;
+    --wing-distance: .39;
     --frame-w: 61cqw;
     --frame-h: calc(var(--stage-height) - 28px);
     --side-scale: .59;
