@@ -71,6 +71,11 @@ jobs:
           git clone --depth 1 https://github.com/DolomitiAugust/bird-archive.git "${RUNNER_TEMP}/archive-source"
           mkdir -p dist/bird-archive
           rsync -a --exclude=.git/ "${RUNNER_TEMP}/archive-source/" dist/bird-archive/
+          test -s dist/bird-archive/index.html
+          test -s dist/bird-archive/archives/index.html
+          test -s dist/bird-archive/futures/index.html
+          test -s dist/bird-archive/futures/images/fr_whale_bus.jpg
+          diff -qr --exclude=.git "${RUNNER_TEMP}/archive-source" dist/bird-archive
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
