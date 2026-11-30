@@ -2,7 +2,7 @@
 
 English | [中文](README.zh-CN.md)
 
-A bilingual personal homepage with warm paper tones, terracotta accents, hand-drawn pencil illustrations, and the openly licensed Source Serif and Source Sans fonts. Replace the example name, projects, education, contact details, and images with your own.
+A bilingual personal homepage with hand-drawn illustrations. The hosted template preview and this project share the original homepage’s clay-colored bookmark links and three-photo album. The preview uses the original site’s fonts. This project includes the openly licensed Source Serif 4 and Source Sans 3. Replace the example name, projects, education, contact details, and images with your own.
 
 Node.js 20 or later is required. There are no third-party build or runtime dependencies.
 
@@ -19,7 +19,7 @@ Start with AGENTS.md and content.json. The latter holds the name, contact detail
 
 When editing Chinese, update the zh section in src/i18n.json and keep each image, project className, and hobby symbol consistent. Replace the example links your-username, your-name, and hello@example.com with your own.
 
-The two sample projects use the chicken and burger illustrations. Keep those names or choose other illustrations defined in scripts/illustrations.mjs. Local changes in line shape and pressure are in src/app.js. Whole-object motion is in src/style.css.
+The two sample projects use expandable research cards with the chicken and burger illustrations. The original author’s project-specific interactive study stays on the personal homepage. Keep the illustration names or choose others defined in scripts/illustrations.mjs. Local changes in line shape and pressure are in src/app.js. Whole-object motion is in src/style.css.
 
 Optional skill illustrations also include Figma, Zotero, Manim, DaVinci Resolve and REAPER. To list a tool you use, add its name and badge key (figma, zotero, manim, davinci or reaper) to skills in content.json, then rebuild.
 

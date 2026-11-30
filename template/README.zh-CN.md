@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-一份可在本地运行的双语个人主页模板。页面使用暖米白、陶土橙、手绘铅笔插画和 Source Serif / Source Sans 开放字体。示例姓名、项目、经历、联系方式和图片都需要按实际情况替换。
+这份双语个人主页模板保留了手绘铅笔插画。在线预览和下载版沿用原主页的陶土色书签和三联相册。在线预览使用原主页的字体，下载版附带可再分发的 Source Serif 4 和 Source Sans 3。搭建自己的主页时，请替换示例姓名、项目、经历、联系方式和图片。
 
 需要 Node.js 20 或更新版本，无第三方运行或构建依赖。
 
@@ -19,7 +19,7 @@ npm run preview
 
 修改中文时同步 src/i18n.json 的 zh，保持图片 image、项目 className 和爱好 symbol 一致。不要把示例项目当成自己的真实成果。示例链接 your-username、your-name 和 hello@example.com 应替换成自己的账号。
 
-模板有两项示例项目。chicken 和 burger 是它们采用的插画名称，可以保留或改为 scripts/illustrations.mjs 中已有的其他名称。图标的笔压与局部变化在 src/app.js，整体动作在 src/style.css。
+两项示例项目都使用可展开的研究卡片，原作者的项目专属互动演示只在其个人主页展示。chicken 和 burger 是卡片使用的插画名称，可以保留或改为 scripts/illustrations.mjs 中已有的其他名称。图标的笔压与局部变化在 src/app.js，整体动作在 src/style.css。
 
 可选的技能图标还包括 Figma、Zotero、Manim、DaVinci Resolve 和 REAPER。需要列出自己使用的工具时，在 content.json 的 skills 中加入工具名称与对应的 badge 键 figma、zotero、manim、davinci 或 reaper，然后重新构建。
 

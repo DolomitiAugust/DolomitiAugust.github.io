@@ -1,9 +1,11 @@
 import { copyFile, mkdir, readFile, readdir, stat, writeFile, rm } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
+import { checkTemplatePreview } from './check-template-preview.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const publicFonts = ['source-serif-4-regular', 'source-sans-3-regular'];
@@ -28,6 +30,8 @@ function genericBuild(source) {
     .replace("import { generateTemplatePreviewAndZip } from './create-template.mjs';\n", '')
     .replace(/\n\/\/ Regenerate the public template[\s\S]*?\nif \(!process\.env\.TEMPLATE_BUILD\) \{\n  await generateTemplatePreviewAndZip\(resolve\(root, 'dist'\)\);\n\}\n/, '\n')
     .replace("import { buildGateAssets } from './build-gate-assets.mjs';\n", '')
+    .replace(/^\/\/ The gate hash[^\n]*\n[\s\S]*?^const gateHash = [^\n]*;\n/m, '')
+    .replace('  gateHash,\n', '')
     .replace('  gateAssets: await buildGateAssets(root),\n', '')
     .replace(/^import \{ fishMark \} from '\.\/fish-mark\.mjs';\n/m, '')
     .replace(/^  fishMark: fishMark\(\),\n/m, '')
@@ -61,9 +65,8 @@ function genericApp(source) {
 // --- counter are stripped; everything structural stays.
 function genericIndexHtml(source) {
   let html = source.replace(/\r\n/g, '\n');
-  html = html.replace(' data-clay-bookmarks', '');
-  // Keep the generic research cards and photo grid in the reusable template.
-  html = html.replace(/^ *<!-- personal (album|research) -->[\s\S]*?<!-- end personal \1 -->\n/gm, '');
+  // The interactive case study contains the owner's project text and artwork.
+  html = html.replace(/^ *<!-- personal research -->[\s\S]*?<!-- end personal research -->\n/gm, '');
   html = html.replace(/<style>\s*\/\* Simple front-end key gate[\s\S]*?<\/style>\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-mascots\.css">\n?/, '');
   html = html.replace(/<link rel="stylesheet" href="\{\{gateAssets\}\}\/gate-dialogue\.css">\n?/, '');
@@ -81,7 +84,6 @@ function genericIndexHtml(source) {
   html = html.replace(/<img src="\.\/assets\/photos\/header-mascot\.webp" alt="[^"]*"[^>]*>/, '<img src="./assets/photos/avatar-small.webp" alt="" width="38" height="38">');
   html = html.replace(/<img src="\.\/assets\/photos\/{{heroImage}}\.webp" alt="[^"]*"([^>]*)>/, '<img src="./assets/photos/{{heroImage}}.webp" alt="Portfolio cover"$1>');
   html = html.replace(/\{\{fishMark\}\}/, '');
-  html = html.replace(/<span data-i18n="footerTag">[^<]*<\/span>/, '<span data-i18n="footerTag">Portfolio</span>');
   html = html.replace(/<span class="visit-stats"><span id="busuanzi_container_site_pv" class="visit-stat"><span data-i18n="statsViews">[^<]*<\/span> <span id="busuanzi_value_site_pv" class="visit-value"><\/span><\/span><span id="busuanzi_container_site_uv" class="visit-stat"><span class="visit-sep" aria-hidden="true">&middot;<\/span> <span data-i18n="statsVisitors">[^<]*<\/span> <span id="busuanzi_value_site_uv" class="visit-value"><\/span><\/span><\/span>/, '');
   html = html.replace(/localStorage\.getItem\('gofish-theme'\)/, "localStorage.getItem('portfolio-theme')");
   return html;
@@ -194,6 +196,8 @@ async function exportSite(target) {
   await transformed('src/app.js', genericApp);
   await transformed('src/style.css', css => css.replace(/\/\* ---- visitor counter ----[\s\S]*?\*\/\n/, ''));
   await copy('src/controls.css');
+  await copy('src/triptych.css');
+  await copy('src/triptych.js');
   // Structure and design layers are derived from the live site so they stay in
   // sync automatically; only the content layer (template/content.json and the
   // invented i18n copy) is kept separate and isolated.
@@ -358,16 +362,23 @@ export async function generateTemplatePreviewAndZip(distDir = resolve(root, 'dis
   for (const font of ['anthropic-serif-roman', 'anthropic-serif-italic', 'anthropic-sans-roman', 'anthropic-sans-italic', 'anthropic-mono-roman', 'noto-serif-sc-subset']) {
     await copyFile(resolve(distDir, 'assets/fonts', `${font}.woff2`), resolve(previewDir, 'assets/fonts', `${font}.woff2`));
   }
-  for (const css of ['editorial.css', 'style.css', 'controls.css']) {
-    await copyFile(resolve(distDir, css), resolve(previewDir, css));
-  }
   const previewIndex = resolve(previewDir, 'index.html');
-  const previewHtml = await readFile(previewIndex, 'utf8');
+  const versions = new Map();
+  for (const css of ['editorial.css', 'style.css', 'controls.css']) {
+    const bytes = await readFile(resolve(distDir, css));
+    await writeFile(resolve(previewDir, css), bytes);
+    versions.set(css, createHash('sha256').update(bytes).digest('hex').slice(0, 12));
+  }
+  const previewHtml = (await readFile(previewIndex, 'utf8')).replace(
+    /href="\.\/([\w-]+\.css)\?v=[a-f0-9]+"/g,
+    (link, css) => versions.has(css) ? `href="./${css}?v=${versions.get(css)}"` : link
+  );
   await writeFile(previewIndex, previewHtml.replace(
     /<link rel="preload" href="\.\/assets\/fonts\/source-serif-4-regular\.woff2"[^>]*>\s*<link rel="preload" href="\.\/assets\/fonts\/source-sans-3-regular\.woff2"[^>]*>/,
     '<link rel="preload" href="./assets/fonts/anthropic-serif-roman.woff2" as="font" type="font/woff2" crossorigin> <link rel="preload" href="./assets/fonts/anthropic-sans-roman.woff2" as="font" type="font/woff2" crossorigin> <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin>'
   ));
 
+  await checkTemplatePreview(distDir);
   await zipDir(scratch, resolve(distDir, 'template.zip'));
   await rm(scratch, { recursive: true, force: true });
   console.log('Built template preview and downloadable ZIP from the current site design.');

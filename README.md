@@ -44,7 +44,7 @@ Use `python tests/mascot_dynamics.py --url http://127.0.0.1:4173 --evidence ../m
 
 ## Make your own homepage
 
-The template includes English and Chinese, sample projects, placeholder illustrations and fonts licensed for redistribution. None of the personal text, photos or links from this site appear in it — every contact link is a placeholder you replace. [Preview it live](https://DolomitiAugust.github.io/template-preview/) or [download the ZIP](https://DolomitiAugust.github.io/template.zip).
+The live preview and downloadable template share the homepage’s clay-colored bookmark links and three-photo album. Both use sample images and bilingual, expandable research cards. The fried-chicken experiment belongs to my own research and appears only on my homepage. The hosted preview uses the homepage’s fonts. The ZIP includes Source Serif 4 and Source Sans 3, which you can redistribute. [Live preview](https://DolomitiAugust.github.io/template-preview/) · [Download the ZIP](https://DolomitiAugust.github.io/template.zip)
 
 **Export from an existing clone.** From the root of the `main` branch, export the template into a new directory.
 
@@ -55,7 +55,7 @@ npm run build
 npm run preview
 ```
 
-**How the template stays current.** The template is rebuilt automatically on every deploy from this site's design and structure, so it always reflects the latest homepage — including new sections, layout and styling. Only the personal content layer is held back: the entry key, all photos, your real links and every piece of personal writing stay out, and every contact link is a placeholder you replace. If you add a UI label, change shared UI wording, or add a new section to the homepage, the export fails loudly until the template's neutral copy is updated, so nothing personal can leak by accident and the preview never drifts behind.
+Each deployment builds the preview and ZIP from the homepage’s current layout, styles and shared interactions. The template opens directly and uses sample writing, images and contact links. The build checks the English and Chinese interface labels, the order of sections in the preview, and the versions of the stylesheets and album script it loads.
 
 Either route above gives you a site that builds on its own. The `template/` directory on `main` holds only the neutral settings and sample assets used to replace the personal content during export. See `AGENTS.md` at the root of the exported project for its maintenance guide.
 

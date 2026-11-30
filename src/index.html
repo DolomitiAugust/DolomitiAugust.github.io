@@ -57,10 +57,8 @@
   <link rel="stylesheet" href="./style.css?v={{styleVersion}}">
   <link rel="stylesheet" href="./controls.css?v={{controlsVersion}}">
   <link rel="stylesheet" href="./editorial.css?v={{editorialVersion}}">
-  <!-- personal album -->
   <link rel="stylesheet" href="./triptych.css?v={{triptychStyleVersion}}">
   <script src="./triptych.js?v={{triptychScriptVersion}}" defer></script>
-  <!-- end personal album -->
   <link rel="stylesheet" href="{{gateAssets}}/gate-mascots.css">
   <link rel="stylesheet" href="{{gateAssets}}/gate-dialogue.css">
   <noscript><style>.research-more{display:none!important}.research-details[hidden]{display:block!important}</style></noscript>
@@ -400,17 +398,13 @@
       <div class="wrap">
         <div class="section-top"><div><p class="section-number" data-i18n="sectionLife">04 / LIFE, IN FRAGMENTS</p><h2 id="life-title" class="illustrated-heading">{{lifeIllustration}}<span class="heading-text"><span data-i18n="lifeTitle">Also living fully</span><span class="accent">.</span></span></h2></div></div>
         <div class="hobbies" data-i18n-section="hobbies">{{hobbies}}</div>
-        <!-- personal album -->
         <section id="life-album" aria-labelledby="album-title">
           <div class="album-mast"><h3 id="album-title" data-i18n="albumTitle">Life in photographs</h3></div>
           <div id="album-display"></div>
           {{albumPreviews}}
-        <!-- end personal album -->
           <div class="gallery" id="gallery" data-i18n-section="gallery">{{gallery}}</div>
           <button id="gallery-toggle" class="button gallery-toggle" type="button" aria-expanded="false" aria-controls="gallery" hidden>Show all photos {{plusIcon}}</button>
-        <!-- personal album -->
         </section>
-        <!-- end personal album -->
       </div>
     </section>
     <div class="page-end paper-surface">
