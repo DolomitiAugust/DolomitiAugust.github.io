@@ -15,7 +15,7 @@ Open http://127.0.0.1:4173/. Stop the preview with Ctrl+C. Set the PORT environm
 
 ## Edit the content
 
-Start with AGENTS.md and content.json. The latter holds the name, contact details, site URL, cover, introduction, projects, education, skills, interests, and gallery order. The build uses it for the English content. src/i18n.json contains interface labels in both languages and the Chinese translation.
+Start with AGENTS.md and content.json. The latter holds the name, contact details, site URL, cover, introduction, projects, education, skills, interests, and gallery order. The build uses it for the English content. src/i18n.json contains interface labels in both languages and the Chinese translation. Shared interface labels follow the current homepage wording; only the content layer stays sample data.
 
 When editing Chinese, update the zh section in src/i18n.json and keep each image, project className, and hobby symbol consistent. Replace the example links your-username, your-name, and hello@example.com with your own.
 

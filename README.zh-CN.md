@@ -15,7 +15,7 @@ npm run preview
 
 ## 修改内容
 
-先读 AGENTS.md 和 content.json。content.json 保存姓名、联系方式、站点地址、封面、正文、项目、教育、技能、爱好和相册顺序。构建时以它生成英文正文。src/i18n.json 保存中英文界面文字和中文译文，英文界面文案也在这里。
+先读 AGENTS.md 和 content.json。content.json 保存姓名、联系方式、站点地址、封面、正文、项目、教育、技能、爱好和相册顺序。构建时以它生成英文正文。src/i18n.json 保存中英文界面文字和中文译文，英文界面文案也在这里。共享界面用语跟随主站最新版本，内容层仍保持示例数据。
 
 修改中文时同步 src/i18n.json 的 zh，保持图片 image、项目 className 和爱好 symbol 一致。不要把示例项目当成自己的真实成果。示例链接 your-username、your-name 和 hello@example.com 应替换成自己的账号。
 
