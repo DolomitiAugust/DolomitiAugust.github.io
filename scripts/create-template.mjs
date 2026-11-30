@@ -25,6 +25,8 @@ for (const entry of Object.values(i18n.translations)) {
 
 function genericBuild(source) {
   return source
+    .replace("import { generateTemplatePreviewAndZip } from './create-template.mjs';\n", '')
+    .replace(/\n\/\/ Regenerate the public template[\s\S]*?\nif \(!process\.env\.TEMPLATE_BUILD\) \{\n  await generateTemplatePreviewAndZip\(resolve\(root, 'dist'\)\);\n\}\n/, '\n')
     .replace("import { buildGateAssets } from './build-gate-assets.mjs';\n", '')
     .replace('  gateAssets: await buildGateAssets(root),\n', '')
     .replace(/^import \{ fishMark \} from '\.\/fish-mark\.mjs';\n/m, '')
@@ -185,7 +187,7 @@ async function exportSite(target) {
     }
   }
 
-  for (const name of ['serve', 'illustrations', 'hobby-scenes', 'sketch-pencil', 'hand-drawn', 'skill-icons', 'ui-icons', 'control-icons', 'create-template']) {
+  for (const name of ['serve', 'illustrations', 'hobby-scenes', 'sketch-pencil', 'hand-drawn', 'skill-icons', 'ui-icons', 'control-icons']) {
     await copy(`scripts/${name}.mjs`);
   }
   await transformed('scripts/build.mjs', genericBuild);
