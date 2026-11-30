@@ -68,7 +68,7 @@ jobs:
         run: node scripts/build.mjs
       - name: Copy archive for legacy URLs
         run: |
-          git clone --depth 1 https://github.com/DolomitiAugust/bird-archive.git "${RUNNER_TEMP}/archive-source"
+          git clone --depth 1 https://github.com/DolomitiAugust/personal-web-collection.git "${RUNNER_TEMP}/archive-source"
           mkdir -p dist/bird-archive
           rsync -a --exclude=.git/ "${RUNNER_TEMP}/archive-source/" dist/bird-archive/
           test -s dist/bird-archive/index.html
