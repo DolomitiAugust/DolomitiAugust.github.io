@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-clay-bookmarks>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,8 @@
     <link rel="stylesheet" href="./style.css?v={{styleVersion}}">
   <link rel="stylesheet" href="./controls.css?v={{controlsVersion}}">
   <link rel="stylesheet" href="./editorial.css?v={{editorialVersion}}">
+  <link rel="stylesheet" href="./triptych.css?v={{triptychStyleVersion}}">
+  <script src="./triptych.js?v={{triptychScriptVersion}}" defer></script>
       <noscript><style>.research-more{display:none!important}.research-details[hidden]{display:block!important}</style></noscript>
   <script src="./app.js?v={{appVersion}}" defer></script>
   </head>
@@ -85,14 +87,19 @@
       <div class="wrap">
         <div class="section-top"><div><p class="section-number" data-i18n="sectionLife">04 / LIFE, IN FRAGMENTS</p><h2 id="life-title" class="illustrated-heading">{{lifeIllustration}}<span class="heading-text"><span data-i18n="lifeTitle">Also living fully</span><span class="accent">.</span></span></h2></div></div>
         <div class="hobbies" data-i18n-section="hobbies">{{hobbies}}</div>
+        <section id="life-album" aria-labelledby="album-title">
+          <div class="album-mast"><h3 id="album-title" data-i18n="albumTitle">Life in photographs</h3></div>
+          <div id="album-display"></div>
+          {{albumPreviews}}
           <div class="gallery" id="gallery" data-i18n-section="gallery">{{gallery}}</div>
           <button id="gallery-toggle" class="button gallery-toggle" type="button" aria-expanded="false" aria-controls="gallery" hidden>Show all photos {{plusIcon}}</button>
+        </section>
       </div>
     </section>
     <div class="page-end paper-surface">
       <div class="fb-paper" aria-hidden="true"></div>
       <section class="closing wrap" aria-labelledby="closing-title"><h2 id="closing-title" data-i18n="closing">{{closing}}</h2><p data-i18n="closingText">{{closingText}}</p></section>
-      <footer class="wrap site-footer" role="contentinfo"><span class="footer-signature"><span>© <span id="year">2026</span> {{wordmark}}<span class="footer-separator">/</span><span data-i18n="footerTag">Portfolio</span></span></span><span><span data-i18n="footerUpdated">Updated</span> {{updated}} <a href="#home" aria-label="Back to top" data-i18n-aria="backToTop"><span data-i18n="backToTop">Back to top</span> {{upIcon}}</a></span>{{socialLinks}}</footer>
+      <footer class="wrap site-footer" role="contentinfo"><span class="footer-signature"><span>© <span id="year">2026</span> {{wordmark}}<span class="footer-separator">/</span><span data-i18n="footerTag">Stay curious, keep exploring.</span></span></span><span><span data-i18n="footerUpdated">Updated</span> {{updated}} <a href="#home" aria-label="Back to top" data-i18n-aria="backToTop"><span data-i18n="backToTop">Back to top</span> {{upIcon}}</a></span>{{socialLinks}}</footer>
     </div>
   </main>
   <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title"><div class="lightbox-toolbar"><span id="lightbox-count" aria-live="polite"></span><button type="button" class="icon-button" id="lightbox-close" aria-label="Close photo" data-i18n-aria="lightboxClose">{{closeIcon}}</button></div><div class="lightbox-stage"><button type="button" class="icon-button lightbox-prev" id="lightbox-prev" aria-label="Previous photo" data-i18n-aria="lightboxPrev">{{leftIcon}}</button><div class="lightbox-visual" role="img" aria-label=""><img id="lightbox-preview" alt="" aria-hidden="true" decoding="async"><img id="lightbox-image" alt="" aria-hidden="true" decoding="async" hidden></div><button type="button" class="icon-button lightbox-next" id="lightbox-next" aria-label="Next photo" data-i18n-aria="lightboxNext">{{rightIcon}}</button></div><div class="lightbox-caption"><h2 id="lightbox-title"></h2><p id="lightbox-description"></p></div></dialog>

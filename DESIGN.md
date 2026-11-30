@@ -4,11 +4,11 @@ English | [中文](DESIGN.zh-CN.md)
 
 This design aims for “warm restraint.” Paper tones, pencil lines with varied pressure, and open space give the page the feel of a sheet of paper worth spending time with. Clear hierarchy keeps it orderly. Specific writing, personal photographs, and a few hand-drawn marks give it the character of its owner.
 
-The light theme uses warm white #f7f5f0, dark gray #30302c, and terracotta #b75e43. Reserve the accent for section markers, illustration fills, and selected controls. The dark theme has its own ink, paper, and accent colors.
+The light theme uses warm white #faf9f5, charcoal #272823, and clay #a14f38. The main link in the introduction uses a clay-colored bookmark, with a fine rule between the label and arrow. The link to everyday life is underlined. The dark theme has its own ink, paper, and accent colors.
 
 Headings use Source Serif 4, body text uses Source Sans 3, and numbers and dates use the system monospace font. Chinese text falls back to system serif and sans-serif fonts. The bundled fonts have open licenses. Keep the license notices and check line wrapping if you change fonts.
 
-The introduction and cover sit side by side on desktop and stack on mobile. The content area is at most about 1160px wide, with the introduction limited to 62ch. Spacing, type size, and a few dividing rules separate sections. Project cards lead with a concrete question and reveal process and results on request. The gallery initially shows four images.
+The introduction and cover sit side by side on desktop and stack on mobile. Spacing, type size, and a few dividing rules separate sections. Project cards lead with a concrete question and reveal process and results on request. The album centers one image between two neighbors and keeps its caption below. Select a neighboring image or swipe to browse. Select the center image to enlarge it.
 
 The warm paper palette, serif headings, and pencil marks draw on editorial design. Space gives content room to breathe, fine rules separate sections, and accents remain selective. Adapt the colors, type, and images to the owner's own work.
 

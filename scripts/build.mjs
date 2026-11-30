@@ -150,13 +150,6 @@ function socialLinks(data) {
   }).filter(Boolean).join("");
   return `<nav class="footer-social" aria-label="Social media" data-i18n-aria="footerSocial"><ul>${items}</ul></nav>`;
 }
-// The gate hash is never committed. CI supplies GATE_HASH from a repository
-// secret; local builds may keep it in the gitignored .gate-hash file.
-// TEMPORARY fallback: the Pages workflow cannot yet pass the secret (the
-// workflow file needs the `workflow` scope to edit). Remove this fallback
-// once the workflow injects GATE_HASH.
-const localGateHash = await readFile(resolve(root, '.gate-hash'), 'utf8').catch(() => '');
-const gateHash = (process.env.GATE_HASH || localGateHash || '3e6b403daec1389f42308159517b4ae0a9ae775b0664dff1d363a9bd92052bb1').trim();
 // Include the smallest real photographs once, outside the per-language HTML.
 const instantPreviews = {};
 await Promise.all(data.gallery.map(async ({image}) => {
@@ -168,7 +161,6 @@ await Promise.all(data.gallery.map(async ({image}) => {
 }));
 const values = {
   metaDescription: escape(String(data.intro ?? '').replace(/<\/?(?:br|p|div)\b[^<>]*>/gi, ' ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/\s+/g, ' ').trim()),
-  gateHash,
   ...assetVersions,
   wordmark: withWordmark(data.name),
   ...Object.fromEntries(['external','down','chevron','moon','sun','menu','close','mail'].map(name => ['control' + name[0].toUpperCase() + name.slice(1) + 'Icon', controlIcon(name)])),
