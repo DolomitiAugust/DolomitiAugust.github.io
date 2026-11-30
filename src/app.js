@@ -360,6 +360,8 @@
   let photoLinks = [];
   let galleryExpanded = false;
   const galleryToggle = document.querySelector('#gallery-toggle');
+  const album = document.querySelector('#life-album');
+  let triptych = null;
 
   function renderGalleryToggle() {
     if (photoCards.length <= initialCount) { galleryToggle.hidden = true; return; }
@@ -378,6 +380,15 @@
   function bindGallery() {
     photoCards = [...document.querySelectorAll('.photo-card')];
     photoLinks = [...document.querySelectorAll('.photo-link')];
+    triptych?.destroy();
+    if (album && typeof createLifeTriptych === 'function' && photoLinks.length) {
+      triptych = createLifeTriptych(album, photoLinks, {
+        selectedId: triptych?.currentId, translate: t, reducedMotion, openPhoto: openGalleryPhoto, canPrefetchPhotos
+      });
+      if (triptych) return;
+    }
+    if (album) delete album.dataset.enhanced;
+    triptych = null;
     applyGalleryVisibility();
     renderGalleryToggle();
     bindPhotoLinks();
@@ -432,7 +443,7 @@
 
   /* ---------------- lightbox ---------------- */
   const dialog = document.querySelector('#lightbox');
-  const fullImage = document.querySelector('#lightbox-image');
+  let fullImage = document.querySelector('#lightbox-image');
   const previewImage = document.querySelector('#lightbox-preview');
   const photoVisual = document.querySelector('.lightbox-visual');
   const closeButton = document.querySelector('#lightbox-close');
@@ -446,7 +457,8 @@
   let closingPhoto = false;
   let zoomAnimation = null;
   let detailAnimation = null;
-  let outgoingImage = null;
+  let requestedOriginal = '';
+  let originalTimer;
   let intentTimer = null;
 
   function canPrefetchPhotos() {
@@ -478,43 +490,58 @@
         resolve(image);
       };
       image.onerror = () => { photoCache.delete(url); reject(new Error('Photo unavailable')); };
+      entry.cancel = () => {
+        image.onload = image.onerror = null;
+        photoCache.delete(url);
+        image.removeAttribute('src');
+        reject(new Error('Photo request superseded'));
+      };
     });
     photoCache.set(url, entry);
     image.src = url;
     return entry.promise;
   }
 
-  function prefetchNeighbours(request) {
-    if (!canPrefetchPhotos()) return;
-    const warm = () => {
-      if (!dialog.open || closingPhoto || request !== photoRequest || !canPrefetchPhotos()) return;
-      for (const offset of [-1, 1]) {
-        const link = photoLinks[(activeIndex + offset + photoLinks.length) % photoLinks.length];
-        loadPhoto(link.href).catch(() => {});
-      }
-    };
-    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 900 });
-    else setTimeout(warm, 180);
+  function thumbnailURL(link) {
+    const image = link.querySelector('img');
+    return new URL(image.dataset.previewSrc || image.src, document.baseURI).href;
   }
 
-  function stopPhotoAnimations(keepPendingPreview = false) {
+  function stopPendingOriginal() {
+    clearTimeout(originalTimer);
+    const entry = photoCache.get(requestedOriginal);
+    if (entry && !entry.ready && !entry.image.complete) entry.cancel();
+    requestedOriginal = '';
+  }
+
+  function prefetchNeighbours(request) {
+    const allowed = () => canPrefetchPhotos() && navigator.connection?.effectiveType !== '3g' && !document.hidden;
+    if (photoLinks.length < 2 || !allowed()) return;
+    const warm = () => {
+      if (!dialog.open || closingPhoto || request !== photoRequest || !allowed()) return;
+      for (const offset of [-1, 1]) {
+        const link = photoLinks[(activeIndex + offset + photoLinks.length) % photoLinks.length];
+        const url = thumbnailURL(link);
+        if (url !== link.href) loadPhoto(url).catch(() => {});
+      }
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 700 });
+    else setTimeout(warm, 160);
+  }
+
+  function stopPhotoAnimations() {
     zoomAnimation?.cancel();
     zoomAnimation = null;
     detailAnimation?.cancel();
     detailAnimation = null;
-    // A preference change must not remove the only decoded image while the
-    // next thumbnail is still loading. Its reveal callback will clear it.
-    if (!keepPendingPreview || (previewImage.complete && previewImage.naturalWidth) || !fullImage.hidden) {
-      outgoingImage?.remove();
-      outgoingImage = null;
-    }
     dialog.classList.remove('is-photo-zooming');
   }
 
   function photoTransform(source) {
     const target = photoVisual.getBoundingClientRect();
-    const width = Number(previewImage.getAttribute('width')) || 1;
-    const height = Number(previewImage.getAttribute('height')) || 1;
+    const sourceImage = photoLinks[activeIndex].querySelector('img');
+    const width = Number(sourceImage.getAttribute('width')) || sourceImage.naturalWidth || 1;
+    const height = Number(sourceImage.getAttribute('height')) || sourceImage.naturalHeight || 1;
     const fit = Math.min(target.width / width, target.height / height);
     const dx = source.left + source.width / 2 - target.left - target.width / 2;
     const dy = source.top + source.height / 2 - target.top - target.height / 2;
@@ -538,61 +565,78 @@
   }
 
   function showPhoto(index, opening = false) {
-    if (!photoLinks.length) return;
-    if (closingPhoto) return;
-    const previous = !opening && dialog.open ? (outgoingImage || (fullImage.hidden ? previewImage : fullImage)).cloneNode() : null;
+    if (!photoLinks.length || closingPhoto) return;
     stopPhotoAnimations();
     const request = ++photoRequest;
     activeIndex = (index + photoLinks.length) % photoLinks.length;
     const link = photoLinks[activeIndex];
-    const thumbnail = link.querySelector('img');
-    // The already downloaded thumbnail appears in this same frame, even offline.
-    previewImage.width = thumbnail.naturalWidth || Number(thumbnail.getAttribute('width'));
-    previewImage.height = thumbnail.naturalHeight || Number(thumbnail.getAttribute('height'));
-    previewImage.src = thumbnail.currentSrc || thumbnail.src;
+    clearTimeout(originalTimer);
+    if (requestedOriginal !== link.href) stopPendingOriginal();
+    requestedOriginal = link.href;
+    triptych?.select(activeIndex);
+    const thumbnail = (triptych?.currentButton || link).querySelector('img');
     photoVisual.setAttribute('aria-label', thumbnail.alt);
-    fullImage.hidden = true;
-    fullImage.removeAttribute('src');
     lightboxTitle.textContent = link.dataset.title || '';
     lightboxDescription.textContent = link.dataset.caption || '';
-    lightboxCount.textContent = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
-    let revealPreview = () => {};
-    if (previous) {
-      previous.removeAttribute('id');
-      previous.className = 'lightbox-outgoing';
-      previous.setAttribute('aria-hidden', 'true');
-      photoVisual.append(previous);
-      outgoingImage = previous;
-      let revealing = false;
-      revealPreview = () => {
-        if (request !== photoRequest || outgoingImage !== previous || revealing) return;
-        revealing = true;
-        const remove = () => { previous.remove(); if (outgoingImage === previous) outgoingImage = null; };
-        if (reducedMotion.matches) { remove(); return; }
-        const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' });
-        fade.finished.catch(() => {}).then(remove);
-      };
-      if (previewImage.complete && previewImage.naturalWidth) revealPreview();
-      else previewImage.decode().then(revealPreview).catch(() => {});
+    lightboxCount.textContent = triptych ? '' : String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
+
+    // A decoded photograph stays visible until the next photograph can paint.
+    if (opening) previewImage.hidden = fullImage.hidden = true;
+    let shownPreview = false;
+    let shownOriginal = false;
+    const isCurrent = () => request === photoRequest && !closingPhoto;
+    const small = thumbnailURL(link);
+    function showPreview(image) {
+      if (!isCurrent() || shownOriginal) return;
+      const url = image.currentSrc || image.src;
+      if (previewImage.src !== url) previewImage.src = url;
+      previewImage.hidden = false;
+      fullImage.hidden = true;
+      shownPreview = true;
     }
-    loadPhoto(link.href, 'high').then(image => {
-      if (request !== photoRequest || !dialog.open || closingPhoto) return;
-      fullImage.src = image.src;
-      fullImage.hidden = false;
-      revealPreview();
-      if (!reducedMotion.matches) {
-        detailAnimation = fullImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-      }
+    function showOriginal() {
+      loadPhoto(link.href, 'high').then(image => {
+        if (!isCurrent() || !dialog.open) return;
+        shownOriginal = true;
+        if (fullImage !== image) {
+          image.id = 'lightbox-image';
+          image.alt = '';
+          image.setAttribute('aria-hidden', 'true');
+          fullImage.replaceWith(image);
+          fullImage = image;
+        }
+        fullImage.hidden = false;
+        if (!shownPreview) previewImage.hidden = true;
+        if (shownPreview && !reducedMotion.matches) {
+          detailAnimation = fullImage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+        }
+      }).catch(() => { /* Keep the current preview if its original is unavailable. */ });
       prefetchNeighbours(request);
-    }).catch(() => { /* Keep the usable preview when a full-size request fails. */ });
+    }
+    const originalReady = photoCache.get(link.href)?.ready;
+    // Opening starts immediately. During rapid turns only the last stop starts
+    // another large transfer. Returning to a decoded original is immediate.
+    if (opening || originalReady) showOriginal();
+    else originalTimer = setTimeout(showOriginal, 100);
+    if (!originalReady) {
+      const cached = photoCache.get(small);
+      let ready = triptych?.getInstantPreview?.(activeIndex);
+      if (thumbnail.complete && thumbnail.naturalWidth > (ready?.naturalWidth || 0)) ready = thumbnail;
+      if (cached?.ready && cached.image.naturalWidth > (ready?.naturalWidth || 0)) ready = cached.image;
+      if (ready) showPreview(ready);
+      if (small !== link.href && (!ready || (ready.currentSrc || ready.src).startsWith('data:'))) {
+        loadPhoto(small, 'high').then(showPreview).catch(() => {});
+      }
+    }
   }
 
   function closePhoto() {
     if (!dialog.open || closingPhoto) return;
     closingPhoto = true;
     ++photoRequest;
+    stopPendingOriginal();
     stopPhotoAnimations();
-    const source = photoLinks[activeIndex]?.querySelector('img');
+    const source = (triptych?.currentButton || photoLinks[activeIndex])?.querySelector('img');
     const rect = source?.getBoundingClientRect();
     const onScreen = rect && rect.top < window.innerHeight && rect.bottom > 0 && rect.width > 0;
     if (reducedMotion.matches) { dialog.close(); return; }
@@ -602,31 +646,47 @@
     else dialog.close();
   }
 
+  function bindPhotoIntent(target, link) {
+    const warm = () => {
+      const url = thumbnailURL(link);
+      if (canPrefetchPhotos() && url !== link.href) loadPhoto(url).catch(() => {});
+    };
+    target.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      clearTimeout(intentTimer);
+      intentTimer = setTimeout(warm, 120);
+    });
+    target.addEventListener('pointerleave', () => clearTimeout(intentTimer));
+    target.addEventListener('focus', warm);
+    target.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') warm(); }, {passive:true});
+  }
+
+  function openGalleryPhoto(index, trigger) {
+    if (dialog.open) return;
+    if (typeof dialog.showModal !== 'function') {
+      location.assign(photoLinks[index].href);
+      return;
+    }
+    clearTimeout(intentTimer);
+    opener = trigger;
+    const source = trigger.querySelector('img').getBoundingClientRect();
+    closingPhoto = false;
+    dialog.classList.remove('is-closing');
+    showPhoto(index, true);
+    dialog.showModal();
+    document.body.classList.add('modal-open');
+    closeButton.focus({preventScroll:true});
+    zoomPhoto(source);
+  }
+
   function bindPhotoLinks() {
     photoLinks.forEach((link, i) => {
-      const warm = () => { if (canPrefetchPhotos()) loadPhoto(link.href).catch(() => {}); };
-      link.addEventListener('pointerenter', event => {
-        if (event.pointerType === 'touch') return;
-        clearTimeout(intentTimer);
-        intentTimer = setTimeout(warm, 120);
-      });
-      link.addEventListener('pointerleave', () => clearTimeout(intentTimer));
-      link.addEventListener('focus', warm);
-      link.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') warm(); }, { passive: true });
+      bindPhotoIntent(link, link);
       link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
         if (typeof dialog.showModal !== 'function') return;
         event.preventDefault();
-        clearTimeout(intentTimer);
-        opener = link;
-        const source = link.querySelector('img').getBoundingClientRect();
-        closingPhoto = false;
-        dialog.classList.remove('is-closing');
-        showPhoto(i, true);
-        dialog.showModal();
-        document.body.classList.add('modal-open');
-        closeButton.focus({ preventScroll: true });
-        zoomPhoto(source);
+        openGalleryPhoto(i, link);
       });
     });
   }
@@ -639,10 +699,12 @@
     dialog.addEventListener('close', () => {
       ++photoRequest;
       closingPhoto = false;
+      stopPendingOriginal();
       stopPhotoAnimations();
       dialog.classList.remove('is-closing');
       document.body.classList.remove('modal-open');
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      const target = triptych?.currentButton || opener;
+      if (target?.isConnected) target.focus({ preventScroll: true });
     });
     dialog.addEventListener('click', event => {
       if (event.target !== dialog) return;
@@ -666,7 +728,7 @@
     }, { passive: true });
     reducedMotion.addEventListener('change', event => {
       if (!event.matches) return;
-      stopPhotoAnimations(true);
+      stopPhotoAnimations();
       if (closingPhoto && dialog.open) dialog.close();
     });
   }

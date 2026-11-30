@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile, access } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, access, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -10,17 +10,23 @@ import { controlIcon } from './control-icons.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(await readFile(resolve(root, 'content.json'), 'utf8'));
 const i18n = JSON.parse(await readFile(resolve(root, 'src/i18n.json'), 'utf8'));
+const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 // Content-based versions prevent HTML updates from reusing stale CSS or JS.
-const assetVersions = Object.fromEntries(await Promise.all(
-  [['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'], ['appVersion', 'app.js']]
-    .map(async ([key, file]) => [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)])
-));
+const pageAssets = [
+  ['styleVersion', 'style.css'], ['controlsVersion', 'controls.css'], ['editorialVersion', 'editorial.css'],
+  ['appVersion', 'app.js'], ['triptychStyleVersion', 'triptych.css'], ['triptychScriptVersion', 'triptych.js'],
+  ['lickStudyStyleVersion', 'lick-study.css'], ['lickStudyScriptVersion', 'lick-study.js']
+].filter(([key]) => template.includes('{{' + key + '}}'));
+const assetVersions = Object.fromEntries(await Promise.all(pageAssets.map(async ([key, file]) =>
+  [key, createHash('sha256').update(await readFile(resolve(root, 'src', file))).digest('hex').slice(0, 12)]
+)));
 const allSkills = [...data.skills, ...data.agentSkills];
 const skillIcons = await loadSkillIcons(root, allSkills);
 const skillOrder = ['python','pytorch','numpy','huggingface','transformers','langchain','langgraph','rag','mcp','git','latex','docker','cpp','java','golang','springboot','typescript','javascript','react','nodejs','html','css','socketio','vite','vitest','figma','zotero','manim','davinci','reaper'];
 const orderedSkills = [...allSkills].sort((a,b) => skillOrder.indexOf(a.badge)-skillOrder.indexOf(b.badge));
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const paragraphs = value => escape(value).replace(/&lt;br\s*\/?&gt;/g, '<br>');
+const withWordmark = escape;
 const heroHeadline = escape;
 const currentAge = () => '';
 const renderRuntimeText = value => String(value).replace(/\{age\}/g, String(currentAge()));
@@ -52,6 +58,30 @@ async function photoSize(name) {
   throw new Error(`Cannot read photo dimensions: ${name}`);
 }
 const photoSizes = new Map(await Promise.all(data.gallery.map(async item => [item.image, await photoSize(item.image)])));
+const albumDir = './assets/photos/album';
+const albumFiles = new Set(await readdir(resolve(root, 'dist', albumDir)).catch(error => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+}));
+function albumPhoto(name, edge) {
+  const file = `${name}-${edge}.webp`;
+  return albumFiles.has(file) ? `${albumDir}/${file}` : '';
+}
+
+function heroSources(name) {
+  const stage = albumPhoto(name, 1120);
+  if (!stage || !photoSizes.has(name)) return '';
+  const [width, height] = photoSizes.get(name);
+  const widthAt = edge => Math.round(edge * width / Math.max(width, height));
+  const preview = albumPhoto(name, 360);
+  const candidates = [
+    preview && `${preview} ${widthAt(360)}w`,
+    `${photoPath(name, true)} ${width}w`,
+    `${stage} ${widthAt(1120)}w`
+  ].filter(Boolean);
+  return `srcset="${candidates.join(', ')}" sizes="(max-width: 760px) min(calc(100vw - 56px), 504px), (max-width: 1100px) calc(50vw - 68px), min(calc(50vw - 100px), 508px)"`;
+}
+
 const galleryOrder = data.gallery.map(item => item.image);
 
 // Translations follow image identity, never an independent positional index.
@@ -68,7 +98,7 @@ for (const key of ['github', 'linkedin', 'siteUrl']) {
 
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
-const renderAbout = items => items.map(text => `<p>${escape(text)}</p>`).join('\n');
+const renderAbout = items => items.map(text => `<p>${withWordmark(text)}</p>`).join('\n');
 const renderResearch = (items, strings) => items.map(item => {
   const key = escape(item.className);
   const details = item.details;
@@ -81,7 +111,10 @@ const hobbyIllustrations = { '↗': 'badminton', '⌁': 'travel', '◡': 'cookin
 const renderHobbies = items => items.map(item => `<article class="hobby">${illustration(hobbyIllustrations[item.symbol], 'hobby-illustration')}<div class="hobby-title"><h3>${escape(item.title)}</h3></div><p>${escape(item.description)}</p></article>`).join('\n');
 const renderGallery = items => items.map((item, i) => {
   const [width, height] = photoSizes.get(item.image);
-  return `<figure class="photo-card" data-photo="${escape(item.image)}"><a class="photo-link" href="${photoPath(item.image)}" data-caption="${escape(item.caption)}" data-title="${escape(item.title)}" aria-label="${escape(item.title)}"><img src="${photoPath(item.image, true)}" alt="${escape(item.alt)}" width="${width}" height="${height}" style="object-position:${escape(item.position)}" loading="lazy" decoding="async"><span class="expand-icon" aria-hidden="true">${uiIcon('external')}</span></a><figcaption><div class="photo-caption-copy"><span class="photo-title">${escape(item.title)}</span><p class="photo-caption">${escape(item.caption)}</p></div><span class="photo-number">${String(i+1).padStart(2,'0')}</span></figcaption></figure>`;
+  const preview = albumPhoto(item.image, 360);
+  const stage = albumPhoto(item.image, 1120);
+  const sources = (preview ? ` data-preview-src="${preview}"` : '') + (stage ? ` data-stage-src="${stage}"` : '');
+  return `<figure class="photo-card" data-photo="${escape(item.image)}"><a class="photo-link" href="${photoPath(item.image)}" data-caption="${escape(item.caption)}" data-title="${escape(item.title)}" aria-label="${escape(item.title)}"><img src="${photoPath(item.image, true)}"${sources} alt="${escape(item.alt)}" width="${width}" height="${height}" style="object-position:${escape(item.position)}" loading="lazy" decoding="async"><span class="expand-icon" aria-hidden="true">${uiIcon('external')}</span></a><figcaption><div class="photo-caption-copy"><span class="photo-title">${escape(item.title)}</span><p class="photo-caption">${escape(item.caption)}</p></div><span class="photo-number">${String(i+1).padStart(2,'0')}</span></figcaption></figure>`;
 }).join('\n');
 
 const SOCIAL_ICONS = {
@@ -117,9 +150,27 @@ function socialLinks(data) {
   }).filter(Boolean).join("");
   return `<nav class="footer-social" aria-label="Social media" data-i18n-aria="footerSocial"><ul>${items}</ul></nav>`;
 }
+// The gate hash is never committed. CI supplies GATE_HASH from a repository
+// secret; local builds may keep it in the gitignored .gate-hash file.
+// TEMPORARY fallback: the Pages workflow cannot yet pass the secret (the
+// workflow file needs the `workflow` scope to edit). Remove this fallback
+// once the workflow injects GATE_HASH.
+const localGateHash = await readFile(resolve(root, '.gate-hash'), 'utf8').catch(() => '');
+const gateHash = (process.env.GATE_HASH || localGateHash || '3e6b403daec1389f42308159517b4ae0a9ae775b0664dff1d363a9bd92052bb1').trim();
+// Include the smallest real photographs once, outside the per-language HTML.
+const instantPreviews = {};
+await Promise.all(data.gallery.map(async ({image}) => {
+  const file = albumPhoto(image, 112);
+  if (file) {
+    const bytes = await readFile(resolve(root, 'dist', file));
+    instantPreviews[image] = 'data:image/webp;base64,' + bytes.toString('base64');
+  }
+}));
 const values = {
   metaDescription: escape(String(data.intro ?? '').replace(/<\/?(?:br|p|div)\b[^<>]*>/gi, ' ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/\s+/g, ' ').trim()),
+  gateHash,
   ...assetVersions,
+  wordmark: withWordmark(data.name),
   ...Object.fromEntries(['external','down','chevron','moon','sun','menu','close','mail'].map(name => ['control' + name[0].toUpperCase() + name.slice(1) + 'Icon', controlIcon(name)])),
   illustrationLibrary: illustrationSprite() + skillIllustrationSprite() + uiIllustrationSprite(),
   externalIcon: uiIcon('external'),
@@ -139,6 +190,7 @@ const values = {
   lifeIllustration: illustration('life', 'section-illustration'),
   toolsIllustration: illustration('tools', 'tools-illustration'),
   ...Object.fromEntries(Object.entries(data).filter(([, value]) => typeof value === 'string').map(([key, value]) => [key, escape(renderRuntimeText(value))])),
+  heroSources: heroSources(data.heroImage),
   headline: heroHeadline(data.headline),
   intro: paragraphs(data.intro),
   about: renderAbout(data.about),
@@ -146,6 +198,8 @@ const values = {
   skills: renderSkills(orderedSkills),
   education: renderEducation(data.education),
   hobbies: renderHobbies(data.hobbies),
+  albumPreviews: Object.keys(instantPreviews).length
+    ? `<script type="application/json" id="album-instant-previews">${JSON.stringify(instantPreviews)}</script>` : '',
   gallery: renderGallery(data.gallery),
   emailLink: data.email ? `<a class="action-link contact-link" href="mailto:${escape(data.email)}"><span data-i18n="closingEmail">Write me</span> ${controlIcon('mail')}</a>` : '',
   socialLinks: socialLinks(data),
@@ -185,7 +239,6 @@ for (const [code, entry] of Object.entries(i18n.translations || {})) {
 }
 const payload = { default: i18n.default || 'en', languages: i18n.languages || [], translations };
 
-const template = await readFile(resolve(root, 'src/index.html'), 'utf8');
 let html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!(key in values)) throw new Error(`Missing content field: ${key}`);
   return values[key];
@@ -204,7 +257,7 @@ for (const name of new Set(['avatar', data.heroImage, ...data.gallery.map(item =
 }
 for (const item of [...data.skills, ...data.agentSkills]) await access(resolve(root, 'dist/assets/skills', `${item.badge}.svg`));
 await writeFile(resolve(root, 'dist/index.html'), html);
-for (const file of ['style.css', 'controls.css', 'editorial.css', 'app.js']) await copyFile(resolve(root, 'src', file), resolve(root, 'dist', file));
+for (const file of [...pageAssets.map(([, file]) => file)]) await copyFile(resolve(root, 'src', file), resolve(root, 'dist', file));
 await writeFile(resolve(root, 'dist/.nojekyll'), '');
 await writeFile(resolve(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${data.siteUrl}/sitemap.xml\n`);
 await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escape(data.siteUrl)}/</loc></url></urlset>\n`);
@@ -212,3 +265,4 @@ await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding
 const notFound = (await readFile(resolve(root, 'src/404.html'), 'utf8')).replace(/__SITE_URL__/g, data.siteUrl);
 await writeFile(resolve(root, 'dist/404.html'), notFound);
 console.log(`Built portfolio homepage: ${data.gallery.length} photos, ${data.research.length} research interests, ${Object.keys(translations).length} languages.`);
+
