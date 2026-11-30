@@ -55,7 +55,7 @@ npm run build
 npm run preview
 ```
 
-**How the template stays current.** The template is rebuilt automatically on every deploy from this site's design and structure, so it always reflects the latest homepage — including new sections, layout and styling. Only the personal content layer is held back: the entry key, all photos, your real links and every piece of personal writing stay out, and every contact link is a placeholder you replace. If you add a UI label or a new section to the homepage, the export fails loudly until the template's neutral copy is updated, so nothing personal can leak by accident.
+**How the template stays current.** The template is rebuilt automatically on every deploy from this site's design and structure, so it always reflects the latest homepage — including new sections, layout and styling. Only the personal content layer is held back: the entry key, all photos, your real links and every piece of personal writing stay out, and every contact link is a placeholder you replace. If you add a UI label, change shared UI wording, or add a new section to the homepage, the export fails loudly until the template's neutral copy is updated, so nothing personal can leak by accident and the preview never drifts behind.
 
 Either route above gives you a site that builds on its own. The `template/` directory on `main` holds only the neutral settings and sample assets used to replace the personal content during export. See `AGENTS.md` at the root of the exported project for its maintenance guide.
 

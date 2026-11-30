@@ -107,10 +107,18 @@ function genericEditorialCss(source) {
 
 const PERSONAL_GUARD = /gofish|2004-08-21|BIRTH_DATE|busuanzi|anthropic|fishMark|fish-mark\.mjs|assets\/fish\.svg/i;
 
+// Strings derived from content.json or the site name are intentionally owned by
+// the template's neutral sample content. Everything else is part of the shared
+// interface layer and must follow the homepage's current wording.
+const TEMPLATE_OWNED_STRINGS = new Set([
+  'metaTitle', 'brandHome', 'profileNote', 'headline', 'intro',
+  'heroCaption', 'closing', 'closingText'
+]);
+
 // Content-layer contract: the template's i18n keeps its own invented copy, but
-// its UI string keys and section keys must track the homepage. New UI strings or
-// sections on the live site fail the export loudly so nothing personal leaks and
-// the structure never silently drifts.
+// its UI strings and section keys must track the homepage. New, removed or
+// stale UI strings fail the export loudly so nothing personal leaks and neither
+// structure nor wording silently drifts.
 async function exportI18n(target) {
   const mainI18n = JSON.parse(await readFile(resolve(root, 'src/i18n.json'), 'utf8'));
   const tplI18n = JSON.parse(await readFile(resolve(root, 'template/src/i18n.json'), 'utf8'));
@@ -120,6 +128,11 @@ async function exportI18n(target) {
     const missingStrings = Object.keys(mainStrings).filter(key => !(key in tplStrings));
     if (missingStrings.length) {
       throw new Error(`template i18n (${code}) is missing UI string keys required by the homepage: ${missingStrings.join(', ')}. Add neutral values to template/src/i18n.json.`);
+    }
+    const staleStrings = Object.keys(mainStrings).filter(key =>
+      !TEMPLATE_OWNED_STRINGS.has(key) && tplStrings[key] !== mainStrings[key]);
+    if (staleStrings.length) {
+      throw new Error(`template i18n (${code}) has UI copy that has drifted from the homepage: ${staleStrings.join(', ')}. Update template/src/i18n.json to the current shared wording.`);
     }
     const mainContent = Object.keys(mainI18n.translations[code].content || {});
     const tplContent = Object.keys(tplI18n.translations[code].content || {});
