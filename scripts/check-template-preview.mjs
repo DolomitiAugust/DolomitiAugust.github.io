@@ -5,8 +5,7 @@ import { resolve } from 'node:path';
 
 const sections = html => Array.from(html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g), match => match[1]);
 
-export async function checkTemplatePreview(site) {
-  const preview = resolve(site, 'template-preview');
+export async function checkTemplatePreview(site, preview = resolve(site, 'template-preview')) {
   const [homeHtml, previewHtml] = await Promise.all(
     [site, preview].map(dir => readFile(resolve(dir, 'index.html'), 'utf8'))
   );

@@ -1,8 +1,9 @@
-import { copyFile, mkdir, readFile, readdir, stat, writeFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, stat, writeFile, rm } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import { deflateRawSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { checkTemplatePreview } from './check-template-preview.mjs';
@@ -20,15 +21,15 @@ for (const key of Object.keys(english.content)) {
   if (Array.isArray(data[key])) english.content[key] = data[key];
 }
 for (const entry of Object.values(i18n.translations)) {
-  entry.strings.metaTitle = data.name + ' · Personal homepage';
-  entry.strings.brandHome = data.name + ' home';
+  entry.strings.metaTitle = data.name + ' · ' + entry.strings.metaTitle;
+  entry.strings.brandHome = data.name + ' · ' + entry.strings.brandHome;
 }
 `;
 
 function genericBuild(source) {
   return source
     .replace("import { generateTemplatePreviewAndZip } from './create-template.mjs';\n", '')
-    .replace(/\n\/\/ Regenerate the public template[\s\S]*?\nif \(!process\.env\.TEMPLATE_BUILD\) \{\n  await generateTemplatePreviewAndZip\(resolve\(root, 'dist'\)\);\n\}\n/, '\n')
+    .replace(/\n\/\/ Regenerate the public template[\s\S]*?\nif \(!process\.env\.TEMPLATE_BUILD\) \{\n  await generateTemplatePreviewAndZip\(resolve\(root, 'dist'\), data\.siteUrl\);\n\}\n/, '\n')
     .replace("import { buildGateAssets } from './build-gate-assets.mjs';\n", '')
     .replace("import { buildHomeShell } from './build-home-shell.mjs';\n", '')
     .replace(/^\/\/ The gate hash[^\n]*\n[\s\S]*?^const gateHash = [^\n]*;\n/m, '')
@@ -160,8 +161,8 @@ async function exportI18n(target) {
 async function exportSite(target) {
   const pathInRepo = relative(root, target).split(sep).join('/');
   const top = pathInRepo.split('/')[0];
-  const blocked = ['.git', 'template', 'src', 'scripts'];
-  if (!isAbsolute(pathInRepo) && (blocked.includes(top) || (top === 'dist' && !/^dist\/\.template-build($|\/)/.test(pathInRepo)))) {
+  const blocked = ['.git', 'template', 'src', 'scripts', 'dist'];
+  if (!isAbsolute(pathInRepo) && blocked.includes(top)) {
     throw new Error('Choose a destination outside the source and template directories.');
   }
   await mkdir(dirname(target), { recursive: true });
@@ -242,11 +243,16 @@ async function exportSite(target) {
 
 async function copyDir(src, dest) {
   await mkdir(dest, { recursive: true });
-  for (const entry of await readdir(src, { withFileTypes: true })) {
+  const entries = await readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
     const from = resolve(src, entry.name);
     const to = resolve(dest, entry.name);
     if (entry.isDirectory()) await copyDir(from, to);
     else if (entry.isFile()) await copyFile(from, to);
+  }
+  const included = new Set(entries.map(entry => entry.name));
+  for (const entry of await readdir(dest, { withFileTypes: true })) {
+    if (!included.has(entry.name)) await rm(resolve(dest, entry.name), { recursive: entry.isDirectory() });
   }
 }
 
@@ -295,7 +301,7 @@ async function zipDir(srcDir, outFile) {
     local.writeUInt16LE(0x0800, 6); // UTF-8 filename
     local.writeUInt16LE(8, 8); // deflate
     local.writeUInt16LE(0, 10);
-    local.writeUInt16LE(0, 12);
+    local.writeUInt16LE(33, 12); // Earliest valid DOS date: 1980-01-01.
     local.writeUInt32LE(crc, 14);
     local.writeUInt32LE(compressed.length, 18);
     local.writeUInt32LE(data.length, 22);
@@ -309,7 +315,7 @@ async function zipDir(srcDir, outFile) {
     centralHdr.writeUInt16LE(0x0800, 8);
     centralHdr.writeUInt16LE(8, 10);
     centralHdr.writeUInt16LE(0, 12);
-    centralHdr.writeUInt16LE(0, 14);
+    centralHdr.writeUInt16LE(33, 14);
     centralHdr.writeUInt32LE(crc, 16);
     centralHdr.writeUInt32LE(compressed.length, 20);
     centralHdr.writeUInt32LE(data.length, 24);
@@ -347,10 +353,7 @@ async function zipDir(srcDir, outFile) {
 // preview and a downloadable ZIP next to the personal site's build output.
 // Called from build.mjs so the template is regenerated on every deploy; the
 // nested build is flagged so it never recurses into another template build.
-export async function generateTemplatePreviewAndZip(distDir = resolve(root, 'dist')) {
-  const scratch = resolve(root, 'dist/.template-build');
-  await rm(scratch, { recursive: true, force: true });
-  await exportSite(scratch);
+function buildExport(scratch) {
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
     cwd: scratch,
     env: { ...process.env, TEMPLATE_BUILD: '1' },
@@ -359,11 +362,35 @@ export async function generateTemplatePreviewAndZip(distDir = resolve(root, 'dis
   if (result.status !== 0) {
     throw new Error(`Template build failed:\n${result.stderr || result.stdout || 'unknown error'}`);
   }
-  await copyDir(resolve(scratch, 'dist'), resolve(distDir, 'template-preview'));
+}
+
+export async function generateTemplatePreviewAndZip(distDir, siteUrl) {
+  const temp = await mkdtemp(resolve(tmpdir(), 'homepage-template-'));
+  try {
+    await publishTemplate(temp, distDir, siteUrl);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+async function publishTemplate(temp, distDir, siteUrl) {
+  const scratch = resolve(temp, 'project');
+  await exportSite(scratch);
+  buildExport(scratch);
+  const zip = resolve(temp, 'template.zip');
+  await zipDir(scratch, zip);
+
+  // The public preview has its own canonical URL, sitemap and 404 destination.
+  // Keep the standalone project in the ZIP on its configurable sample address.
+  const contentFile = resolve(scratch, 'content.json');
+  const content = JSON.parse(await readFile(contentFile, 'utf8'));
+  content.siteUrl = siteUrl + '/template-preview';
+  await writeFile(contentFile, JSON.stringify(content));
+  buildExport(scratch);
 
   // The live preview mirrors the personal site's Anthropic typography, while the
   // downloadable ZIP keeps the open-source fonts that are safe to redistribute.
-  const previewDir = resolve(distDir, 'template-preview');
+  const previewDir = resolve(scratch, 'dist');
   for (const font of ['anthropic-serif-roman', 'anthropic-serif-italic', 'anthropic-sans-roman', 'anthropic-sans-italic', 'anthropic-mono-roman', 'noto-serif-sc-subset']) {
     await copyFile(resolve(distDir, 'assets/fonts', `${font}.woff2`), resolve(previewDir, 'assets/fonts', `${font}.woff2`));
   }
@@ -383,9 +410,9 @@ export async function generateTemplatePreviewAndZip(distDir = resolve(root, 'dis
     '<link rel="preload" href="./assets/fonts/anthropic-serif-roman.woff2" as="font" type="font/woff2" crossorigin> <link rel="preload" href="./assets/fonts/anthropic-sans-roman.woff2" as="font" type="font/woff2" crossorigin> <link rel="preload" href="./assets/fonts/anthropic-serif-italic.woff2" as="font" type="font/woff2" crossorigin>'
   ));
 
-  await checkTemplatePreview(distDir);
-  await zipDir(scratch, resolve(distDir, 'template.zip'));
-  await rm(scratch, { recursive: true, force: true });
+  await checkTemplatePreview(distDir, previewDir);
+  await copyDir(previewDir, resolve(distDir, 'template-preview'));
+  await copyFile(zip, resolve(distDir, 'template.zip'));
   console.log('Built template preview and downloadable ZIP from the current site design.');
 }
 

@@ -34,9 +34,11 @@ export async function buildHomeShell(root, html, dictionary, pageAssets) {
   }
   const content = JSON.stringify({ html: match[1].trim(), dictionary, styles, scripts, counter });
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
-  const url = './assets/home/home-' + hash + '.json';
+  const filename = 'home-' + hash + '.json';
+  const url = './assets/home/' + filename;
   await mkdir(resolve(root, 'dist/assets/home'), { recursive: true });
   await writeFile(resolve(root, 'dist', url), content);
+  await writeFile(resolve(root, 'dist/assets/home/current.json'), JSON.stringify(filename));
   const loader = await readFile(resolve(root, 'src/home-entry.js'), 'utf8');
   return shell.replace('</head>', () => `<script data-home-payload="${url}">\n${loader}\n</script>\n</head>`);
 }

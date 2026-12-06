@@ -193,11 +193,38 @@ def check_mobile(browser, url, key):
         assert len(attempts) == 2
 
 
+def check_deploy_during_entry(browser, url, key):
+    # A tab may still hold yesterday's gate after Pages replaces the deployment.
+    obsolete = './assets/home/home-000000000000.json'
+    with local_page(browser, url, reduced_motion='reduce') as page:
+        def old_gate(route):
+            response = route.fetch()
+            html = response.text()
+            attr = 'data-home-payload="'
+            start = html.index(attr) + len(attr)
+            end = html.index('"', start)
+            route.fulfill(response=response, body=html[:start] + obsolete + html[end:])
+
+        requests = []
+        page.on('request', lambda r: requests.append(urlsplit(r.url).path))
+        page.route(url, old_gate)
+        page.goto(url, wait_until='networkidle')
+        assert_closed(page)
+        assert not any('/assets/home/' in p for p in requests)
+        page.locator('#gate-input').fill(key)
+        page.locator('#gate-form button[type=submit]').click()
+        expect(page.locator('#main')).to_be_visible(timeout=12000)
+        expect(page.locator('#gate')).to_have_count(0)
+        payloads = [p for p in requests if '/assets/home/home-' in p]
+        assert len(payloads) == 2 and payloads[0].endswith(obsolete[1:]), payloads
+
+
 def run():
     with local_build() as (url, key), sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
             check_mobile(browser, url, key)
+            check_deploy_during_entry(browser, url, key)
             with local_page(browser, url, viewport={'width': 1440, 'height': 900}) as page:
                 page.goto(url)
                 assert_closed(page)

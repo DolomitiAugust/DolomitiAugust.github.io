@@ -89,9 +89,9 @@ def run(url, evidence, seconds):
         session.send('Performance.enable')
         processes = browser.new_browser_cdp_session()
         metrics = []
-        for elapsed in range(0, seconds + 1, 15):
-            if elapsed:
-                page.wait_for_timeout(min(15, seconds-elapsed+15) * 1000)
+        for elapsed in [0, *range(15, seconds, 15), seconds]:
+            page.wait_for_function('ms => performance.now() - soak.start >= ms',
+                                   arg=elapsed * 1000)
             sample = {m['name']:m['value'] for m in session.send('Performance.getMetrics')['metrics']}
             metrics.append({k:sample.get(k) for k in ['Timestamp','TaskDuration','ScriptDuration','JSHeapUsedSize','Nodes']})
             metrics[-1]['processCpuSeconds'] = {p['id']:p['cpuTime'] for p in
@@ -229,6 +229,8 @@ if __name__ == '__main__':
     parser.add_argument('--seconds',type=int,default=180)
     parser.add_argument('--interactions',action='store_true')
     args=parser.parse_args()
+    if not args.interactions and args.seconds < 1:
+        parser.error('--seconds must be positive')
     if args.interactions:
         interactions(args.url.rstrip('/')+'/',args.evidence)
     else:

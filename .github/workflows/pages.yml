@@ -6,6 +6,9 @@ on:
       - content.json
       - src/**
       - scripts/**
+      - template/**
+      - LICENSE
+      - .gitattributes
       - dist/**
       - .github/workflows/pages.yml
   schedule:

@@ -72,6 +72,8 @@ def run(url, evidence):
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 page.goto(url + ('?lang=en' if theme == 'light' else '?lang=zh'))
+                assert page.locator('#theme-color').get_attribute('content') == (
+                    '#191816' if theme == 'dark' else '#f7f5f0')
                 actors = page.locator('#gate-stage button:visible')
                 expected = 3 if width >= 1024 else 2
                 page.wait_for_function(

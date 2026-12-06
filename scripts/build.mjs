@@ -105,6 +105,11 @@ function orderedGallery(items, language) {
 for (const key of ['github', 'linkedin', 'siteUrl']) {
   if (!/^https:\/\//.test(data[key])) throw new Error(`${key} should be an https URL`);
 }
+const siteAddress = new URL(data.siteUrl);
+if (siteAddress.username || siteAddress.password || siteAddress.search || siteAddress.hash) {
+  throw new Error('siteUrl must name the HTTPS directory where the homepage is published.');
+}
+data.siteUrl = siteAddress.href.replace(/\/+$/, '');
 
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
@@ -168,14 +173,14 @@ function socialLinks(data) {
 const localGateHash = await readFile(resolve(root, '.gate-hash'), 'utf8').catch(() => '');
 const gateHash = (process.env.GATE_HASH || localGateHash || '3e6b403daec1389f42308159517b4ae0a9ae775b0664dff1d363a9bd92052bb1').trim();
 // Include the smallest real photographs once, outside the per-language HTML.
-const instantPreviews = {};
-await Promise.all(data.gallery.map(async ({image}) => {
+const previewEntries = await Promise.all(data.gallery.map(async ({image}) => {
   const file = albumPhoto(image, 112);
   if (file) {
     const bytes = await readFile(resolve(root, 'dist', file));
-    instantPreviews[image] = 'data:image/webp;base64,' + bytes.toString('base64');
+    return [image, 'data:image/webp;base64,' + bytes.toString('base64')];
   }
 }));
+const instantPreviews = Object.fromEntries(previewEntries.filter(Boolean));
 const values = {
   gateHash,
   gateAssets: await buildGateAssets(root),
@@ -260,12 +265,12 @@ await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding
 
 // A missing path (e.g. DolomitiAugust.github.io/DolomitiAugust/, which reads as a
 // repo name rather than a route) would otherwise land on Pages' bare 404 page.
-const notFound = (await readFile(resolve(root, 'src/404.html'), 'utf8')).replace(/__SITE_URL__/g, data.siteUrl);
+const notFound = (await readFile(resolve(root, 'src/404.html'), 'utf8')).replace(/__SITE_URL__/g, () => escape(data.siteUrl));
 await writeFile(resolve(root, 'dist/404.html'), notFound);
 console.log(`Built Gofish homepage: ${data.gallery.length} photos, ${data.research.length} research interests, ${Object.keys(translations).length} languages.`);
 
 // Regenerate the public template (preview + download) from the current design so
 // it stays in sync automatically. Skipped while building the template itself.
 if (!process.env.TEMPLATE_BUILD) {
-  await generateTemplatePreviewAndZip(resolve(root, 'dist'));
+  await generateTemplatePreviewAndZip(resolve(root, 'dist'), data.siteUrl);
 }

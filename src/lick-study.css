@@ -414,6 +414,12 @@ html:lang(zh) .pair-head h3, html:lang(zh) .pair-caption { letter-spacing: 0; }
   background: var(--pencil);
   mask: url('./assets/research/lick-study/thermometer.png') center / contain no-repeat;
 }
+.pair-study:not([data-art-ready]) .pair-options input[value='wipe'] + span::after,
+.pair-study:not([data-art-ready]) .pair-left::after,
+.pair-study:not([data-art-ready]) .pair-thermometer::before {
+  mask-image: none;
+  visibility: hidden;
+}
 /* The original ink drawing's capillary is centred at x=37 on a 69px print. */
 .pair-mercury {
   position: absolute;

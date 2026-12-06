@@ -28,8 +28,7 @@
   white-space: nowrap;
 }
 
-#life-album[data-enhanced="true"] :is(#gallery, #gallery-toggle),
-body:has(#life-album[data-enhanced="true"]) #lightbox-count {
+#life-album[data-enhanced="true"] :is(#gallery, #gallery-toggle) {
   display: none;
 }
 
@@ -135,7 +134,8 @@ body:has(#life-album[data-enhanced="true"]) .lightbox-toolbar {
 .trip-copy-reserve { visibility: hidden; user-select: none; pointer-events: none; }
 .trip-copy-reserve > span::before { content: attr(data-copy); }
 
-.trip-status {
+.trip-status,
+body:has(#life-album[data-enhanced="true"]) #lightbox-count {
   position: absolute;
   width: 1px;
   height: 1px;

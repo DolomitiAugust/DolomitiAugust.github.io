@@ -10,6 +10,7 @@
   let selectedPolicy = 'oily';
   let selectedBite = 1;
   let selectedRow = 'comparison';
+  let imageObserver;
 
   const copy = {
     en: {
@@ -100,13 +101,24 @@
     const marks = samples.map(({ oil, action }, i) => {
       const src = new URL(prints[oil] + '.webp', printDirectory);
       const description = t.step(t.bites[i], oil, t.actions[action]);
-      const contents = `<img src="${src}" alt="" draggable="false"${oil === 2 ? ' style="opacity:.85"' : ''}><span class="pair-action" data-action="${action}">${t.actions[action]}</span>`;
+      const contents = `<img data-src="${src}" alt="" width="256" height="352" decoding="async" draggable="false"${oil === 2 ? ' style="opacity:.85"' : ''}><span class="pair-action" data-action="${action}">${t.actions[action]}</span>`;
       return `<li class="pair-step"><button class="pair-imprint-button" type="button" data-row="${row}" data-bite="${i}" data-matching="${row !== selectedRow && i === selectedBite}" aria-label="${t.rules[rule]}. ${description}" aria-pressed="${row === selectedRow && i === selectedBite}" aria-controls="pair-reading">${contents}</button></li>`;
     }).join('');
     return `<div class="pair-lane ${reference ? 'pair-reference' : 'pair-comparison'}">
       <div class="pair-lane-head"><span class="pair-role">${t.roles[reference ? 0 : 1]}</span><span class="pair-name">${t.rules[rule]}</span></div>
       <ol class="pair-marks" aria-label="${t.rules[rule]}">${marks}</ol>
     </div>`;
+  }
+
+  function loadStudyImages() {
+    imageObserver?.disconnect();
+    imageObserver = null;
+    grid.querySelector('.pair-study')?.setAttribute('data-art-ready', '');
+    grid.querySelectorAll('.pair-study img[data-src]').forEach(image => {
+      if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+    });
   }
 
   function mount() {
@@ -137,8 +149,8 @@
       <div class="pair-story"><p class="pair-lede"></p></div>
       <figure class="pair-scene" lang="${language}" dir="ltr">
         <div class="pair-marginalia" aria-hidden="true"><span>${t.steamLabel}</span><span>${t.fingersLabel}</span></div>
-        <img src="./assets/research/lick-study/meal-art/table-scene-640.webp"
-          srcset="./assets/research/lick-study/meal-art/table-scene-640.webp 640w, ./assets/research/lick-study/meal-art/table-scene-1080.webp 1080w"
+        <img data-src="./assets/research/lick-study/meal-art/table-scene-640.webp"
+          data-srcset="./assets/research/lick-study/meal-art/table-scene-640.webp 640w, ./assets/research/lick-study/meal-art/table-scene-1080.webp 1080w"
           sizes="(max-width: 740px) 90vw, (max-width: 1100px) 45vw, 480px"
           width="1728" height="912" alt="${t.sceneAlt}" decoding="async">
       </figure>`);
@@ -201,6 +213,7 @@
       trial = runMeal(selectedPolicy);
       card.querySelector('.pair-takeaway').textContent = t.takeaway[selectedPolicy];
       lanes.querySelector('.pair-comparison').outerHTML = lane(selectedPolicy, trial, t);
+      loadStudyImages();
       describeBite();
     });
     lanes.addEventListener('click', event => {
@@ -215,8 +228,16 @@
       describeBite();
     });
     describeBite();
+    imageObserver?.disconnect();
+    if ('IntersectionObserver' in window) {
+      imageObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting && entry.target === card && card.isConnected)) loadStudyImages();
+      }, { rootMargin: '400px 0px' });
+      imageObserver.observe(card);
+    } else loadStudyImages();
   }
 
   mount();
+  window.addEventListener('beforeprint', loadStudyImages);
   new MutationObserver(mount).observe(grid, { childList: true });
 })();

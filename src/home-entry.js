@@ -1,5 +1,5 @@
 (() => {
-  const payloadUrl = document.currentScript.dataset.homePayload;
+  let payloadUrl = document.currentScript.dataset.homePayload;
   const assets = new Map();
   let payload, pending, mounted = false;
 
@@ -26,7 +26,21 @@
 
   async function prepare() {
     if (!payload) {
-      const response = await fetch(payloadUrl);
+      let response = await fetch(payloadUrl);
+      // An open tab can outlive its deployment on GitHub Pages.
+      if (response.status === 404 || response.status === 410) {
+        const current = await fetch('./assets/home/current.json', { cache: 'no-store' });
+        if (current.ok) {
+          const filename = await current.json();
+          if (typeof filename === 'string' && /^home-[0-9a-f]{12}\.json$/.test(filename)) {
+            const latest = './assets/home/' + filename;
+            if (latest !== payloadUrl) {
+              payloadUrl = latest;
+              response = await fetch(payloadUrl);
+            }
+          }
+        }
+      }
       if (!response.ok) throw new Error('Homepage content could not load.');
       payload = await response.json();
     }
