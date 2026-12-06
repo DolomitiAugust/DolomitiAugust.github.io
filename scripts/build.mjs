@@ -8,6 +8,7 @@ import { uiIcon, uiIllustrationSprite } from './ui-icons.mjs';
 import { controlIcon } from './control-icons.mjs';
 import { fishMark } from './fish-mark.mjs';
 import { buildGateAssets } from './build-gate-assets.mjs';
+import { buildHomeShell } from './build-home-shell.mjs';
 import { generateTemplatePreviewAndZip } from './create-template.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -240,10 +241,7 @@ let html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!(key in values)) throw new Error(`Missing content field: ${key}`);
   return values[key];
 });
-// Inline dictionary, emitted before the deferred app.js so it is always available.
-// "<" and ">" are escaped so the JSON can never terminate the script element early.
-const json = JSON.stringify(payload).replace(/</g, '\u005cu003c').replace(/>/g, '\u005cu003e');
-html = html.replace('</body>', `<script>window.__I18N__=${json};</script></body>`);
+html = await buildHomeShell(root, html, payload, pageAssets);
 
 await mkdir(resolve(root, 'dist'), { recursive: true });
 for (const font of ['anthropic-serif-roman', 'anthropic-serif-italic', 'anthropic-sans-roman', 'anthropic-sans-italic', 'anthropic-mono-roman', 'noto-serif-sc-subset']) {

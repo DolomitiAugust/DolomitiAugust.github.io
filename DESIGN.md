@@ -26,6 +26,8 @@ The gallery needs fewer words. Under my graduation photo I wrote, “A graduatio
 
 ## How a gesture comes to rest
 
+On phones the entry form opens with the keyboard closed. When the keyboard or browser bar moves, the form follows the visible area. The surrounding paper fills the rest of the screen. After a correct key, the homepage loads during the welcome animation.
+
 The key card gives the mascots somewhere to gather. A welcoming gesture accompanies a short prompt. The characters take turns responding to an incorrect key, while a fresh attempt clears the previous response. When someone starts typing, the nearest character takes an interest. A successful answer draws them into the same beat: they share a moment of surprise, then celebrate in their own ways. A single set of jointed parts keeps the basketball, wings and feet attached to the same figure as one gesture gives way to the next.
 
 Interruptions need a landing too. A hop interrupted by a click settles onto its original baseline over 180 ms. Showing a key keeps the closed-eye pose through a rejection; fresh input cancels an old error response and its sound. Short voice clips accompany the rejection messages and the welcome after a correct answer; later rejections choose randomly from several recordings without immediately repeating one, while the text remains available if audio cannot play. The opening question stays in place until a correct answer, when “哇真的是你呀” appears prominently while the characters celebrate. Reduced motion presents the message without the entrance animation. [Motion QA](docs/mascot-qa.md)

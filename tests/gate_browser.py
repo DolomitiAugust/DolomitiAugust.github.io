@@ -29,7 +29,7 @@ def check_denials(page):
         field.press('Enter')
         assert page.locator('#gate-error').inner_text() == message
         assert field.get_attribute('aria-invalid') == 'true'
-        assert page.locator('main').evaluate('(e) => e.inert')
+        assert page.locator('main').count() == 0
         assert page.locator('.gate-success').count() == 0
     field.fill('')
     assert field.get_attribute('aria-invalid') is None
@@ -79,7 +79,7 @@ def run(url, evidence):
                     arg=expected)
                 assert actors.count() == expected
                 assert page.locator('.gate-brand').count() == 0
-                assert page.locator('#main').evaluate('(e)=>e.inert')
+                assert page.locator('#main').count() == 0
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.screenshot(path=str(evidence / f'gate-{width}-{theme}.png'))
                 check_initialization_cleanup(page)
@@ -145,7 +145,7 @@ def run(url, evidence):
             # timeline, append another success message, or unlock early.
             page.evaluate('document.querySelector("#gate-form").requestSubmit()')
             assert page.locator('.gate-success').count() == 1
-            assert page.locator('main').evaluate('(e)=>e.inert')
+            assert page.locator('main:not([inert]):visible').count() == 0
             if mode == 'normal':
                 page.wait_for_timeout(1000)
                 page.screenshot(path=str(evidence / 'celebration.png'))

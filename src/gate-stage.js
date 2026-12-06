@@ -158,12 +158,6 @@ export class MascotStage {
   }
 
   layout() {
-    const view = window.visualViewport;
-    const styles = this.gate.style;
-    styles.setProperty('--gate-view-width', (view?.width ?? document.documentElement.clientWidth) + 'px');
-    styles.setProperty('--gate-view-height', (view?.height ?? innerHeight) + 'px');
-    styles.setProperty('--gate-view-top', (view?.offsetTop ?? 0) + 'px');
-    styles.setProperty('--gate-view-left', (view?.offsetLeft ?? 0) + 'px');
     const frame = this.root.getBoundingClientRect(), box = this.card.getBoundingClientRect();
     const w = frame.width, h = frame.height;
     const card = { left: box.left - frame.left, right: box.right - frame.left,
@@ -358,6 +352,5 @@ export class MascotStage {
     this.slots.length = this.count = 0;
     this.onLayout = null;
     this.gate.classList.remove('gate-mascot-stage-active');
-    for (const key of ['width','height','top','left']) this.gate.style.removeProperty('--gate-view-' + key);
   }
 }

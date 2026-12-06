@@ -1,17 +1,3 @@
-/* Keep the gate controls inside the visible area when a software keyboard opens. */
-.gate.gate-mascot-stage-active {
-  inset: auto;
-  top: var(--gate-view-top, 0);
-  left: var(--gate-view-left, 0);
-  width: var(--gate-view-width, 100%);
-  height: var(--gate-view-height, 100dvh);
-  box-sizing: border-box;
-  padding-block: clamp(4px, calc(var(--gate-view-height, 100dvh) / 8 - 20px), 24px);
-  align-items: safe center;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.gate-mascot-stage-active > .gate-card { position: relative; z-index: 1; }
 #gate-stage {
   position: absolute;
   inset: 0;

@@ -30,6 +30,7 @@ function genericBuild(source) {
     .replace("import { generateTemplatePreviewAndZip } from './create-template.mjs';\n", '')
     .replace(/\n\/\/ Regenerate the public template[\s\S]*?\nif \(!process\.env\.TEMPLATE_BUILD\) \{\n  await generateTemplatePreviewAndZip\(resolve\(root, 'dist'\)\);\n\}\n/, '\n')
     .replace("import { buildGateAssets } from './build-gate-assets.mjs';\n", '')
+    .replace("import { buildHomeShell } from './build-home-shell.mjs';\n", '')
     .replace(/^\/\/ The gate hash[^\n]*\n[\s\S]*?^const gateHash = [^\n]*;\n/m, '')
     .replace('  gateHash,\n', '')
     .replace('  gateAssets: await buildGateAssets(root),\n', '')
@@ -41,7 +42,10 @@ function genericBuild(source) {
     .replace(/^const withWordmark = [^\n]+;/m, 'const withWordmark = escape;')
     .replace('const values = {\n', 'const values = {\n' + metaDescription + '\n')
     .replace('const translations = {};', englishFromContent + '\nconst translations = {};')
-    .replace("html.replace('</body>', `<script>", "html.replace('</body>', () => `<script>")
+    .replace('html = await buildHomeShell(root, html, payload, pageAssets);', () => [
+      String.raw`const json = JSON.stringify(payload).replace(/</g, '\\u003c');`,
+      "html = html.replace('</body>', () => '<script>window.__I18N__=' + json + ';</script></body>');"
+    ].join('\n'))
     .replace(/^for \(const font of \['anthropic-[^\n]+\]\) \{/m,
       `for (const font of ${JSON.stringify(publicFonts)}) {`)
     .replace(", 'busuanzi.pure.mini.js'", '')
@@ -65,6 +69,7 @@ function genericApp(source) {
 // --- counter are stripped; everything structural stays.
 function genericIndexHtml(source) {
   let html = source.replace(/\r\n/g, '\n');
+  html = html.replace(/^[ \t]*<!-- (?:end )?homepage -->\n/gm, '');
   // The interactive case study contains the owner's project text and artwork.
   html = html.replace(/^ *<!-- personal research -->[\s\S]*?<!-- end personal research -->\n/gm, '');
   html = html.replace(/<style>\s*\/\* Simple front-end key gate[\s\S]*?<\/style>\n?/, '');
