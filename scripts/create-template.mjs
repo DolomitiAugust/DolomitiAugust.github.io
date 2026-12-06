@@ -183,7 +183,9 @@ async function exportSite(target) {
       throw new Error(`Personal site references remain in ${file}. Update the export conversion before sharing.`);
     }
     await mkdir(dirname(resolve(target, file)), { recursive: true });
-    await writeFile(resolve(target, file), generic);
+    // Match the checked-out bytes of the two animation sources in .gitattributes.
+    const keepCRLF = file === 'src/app.js' || file === 'src/style.css';
+    await writeFile(resolve(target, file), keepCRLF ? generic.replace(/\n/g, '\r\n') : generic);
   }
 
   async function copyTemplateAssets(from = 'template/assets', to = 'dist/assets') {
@@ -211,6 +213,7 @@ async function exportSite(target) {
   await transformed('src/404.html', generic404);
   await transformed('src/editorial.css', genericEditorialCss);
   await exportI18n(target);
+  await copy('.gitattributes');
   await copy('template/content.json', 'content.json');
   await copy('template/pages.yml', 'deploy/pages.yml.example');
   await copy('template/README.md', 'README.md');

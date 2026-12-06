@@ -40,7 +40,7 @@ def local_build():
         project = Path(temp)
         for directory in ('src', 'scripts', 'template', 'dist/assets'):
             shutil.copytree(ROOT / directory, project / directory)
-        for name in ('content.json', 'package.json', 'LICENSE', 'ASSET-LICENSES.md'):
+        for name in ('content.json', 'package.json', 'LICENSE', 'ASSET-LICENSES.md', '.gitattributes'):
             shutil.copyfile(ROOT / name, project / name)
         key = secrets.token_hex(24)
         env = os.environ.copy()
