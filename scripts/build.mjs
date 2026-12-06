@@ -95,6 +95,11 @@ function orderedGallery(items, language) {
 for (const key of ['github', 'linkedin', 'siteUrl']) {
   if (!/^https:\/\//.test(data[key])) throw new Error(`${key} should be an https URL`);
 }
+const siteAddress = new URL(data.siteUrl);
+if (siteAddress.username || siteAddress.password || siteAddress.search || siteAddress.hash) {
+  throw new Error('siteUrl must name the HTTPS directory where the homepage is published.');
+}
+data.siteUrl = siteAddress.href.replace(/\/+$/, '');
 
 // --- Section renderers. The default content and every translation go through
 // --- exactly the same markup, so switching language never shifts the layout.
@@ -151,14 +156,14 @@ function socialLinks(data) {
   return `<nav class="footer-social" aria-label="Social media" data-i18n-aria="footerSocial"><ul>${items}</ul></nav>`;
 }
 // Include the smallest real photographs once, outside the per-language HTML.
-const instantPreviews = {};
-await Promise.all(data.gallery.map(async ({image}) => {
+const previewEntries = await Promise.all(data.gallery.map(async ({image}) => {
   const file = albumPhoto(image, 112);
   if (file) {
     const bytes = await readFile(resolve(root, 'dist', file));
-    instantPreviews[image] = 'data:image/webp;base64,' + bytes.toString('base64');
+    return [image, 'data:image/webp;base64,' + bytes.toString('base64')];
   }
 }));
+const instantPreviews = Object.fromEntries(previewEntries.filter(Boolean));
 const values = {
   metaDescription: escape(String(data.intro ?? '').replace(/<\/?(?:br|p|div)\b[^<>]*>/gi, ' ').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/\s+/g, ' ').trim()),
   ...assetVersions,
@@ -207,8 +212,8 @@ for (const key of Object.keys(english.content)) {
   if (Array.isArray(data[key])) english.content[key] = data[key];
 }
 for (const entry of Object.values(i18n.translations)) {
-  entry.strings.metaTitle = data.name + ' · Personal homepage';
-  entry.strings.brandHome = data.name + ' home';
+  entry.strings.metaTitle = data.name + ' · ' + entry.strings.metaTitle;
+  entry.strings.brandHome = data.name + ' · ' + entry.strings.brandHome;
 }
 
 const translations = {};
@@ -235,10 +240,8 @@ let html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!(key in values)) throw new Error(`Missing content field: ${key}`);
   return values[key];
 });
-// Inline dictionary, emitted before the deferred app.js so it is always available.
-// "<" and ">" are escaped so the JSON can never terminate the script element early.
-const json = JSON.stringify(payload).replace(/</g, '\u005cu003c').replace(/>/g, '\u005cu003e');
-html = html.replace('</body>', () => `<script>window.__I18N__=${json};</script></body>`);
+const json = JSON.stringify(payload).replace(/</g, '\\u003c');
+html = html.replace('</body>', () => '<script>window.__I18N__=' + json + ';</script></body>');
 
 await mkdir(resolve(root, 'dist'), { recursive: true });
 for (const font of ["source-serif-4-regular","source-sans-3-regular"]) {
@@ -254,7 +257,7 @@ await writeFile(resolve(root, 'dist/.nojekyll'), '');
 await writeFile(resolve(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${data.siteUrl}/sitemap.xml\n`);
 await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escape(data.siteUrl)}/</loc></url></urlset>\n`);
 
-const notFound = (await readFile(resolve(root, 'src/404.html'), 'utf8')).replace(/__SITE_URL__/g, data.siteUrl);
+const notFound = (await readFile(resolve(root, 'src/404.html'), 'utf8')).replace(/__SITE_URL__/g, () => escape(data.siteUrl));
 await writeFile(resolve(root, 'dist/404.html'), notFound);
 console.log(`Built portfolio homepage: ${data.gallery.length} photos, ${data.research.length} research interests, ${Object.keys(translations).length} languages.`);
 

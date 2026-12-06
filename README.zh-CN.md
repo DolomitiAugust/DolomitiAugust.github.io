@@ -25,6 +25,8 @@ npm run preview
 
 相册图片在 dist/assets/photos/。每个 image 对应 name.webp 和 name-small.webp，两张图片应有相同的构图与比例。封面默认 sample-01，头像文件为 avatar.webp / avatar-small.webp。替换图片后维护标题、图注和 alt，重新构建。模板图片是抽象占位插画。
 
+沿用示例文件名换图时，也要替换或移除 `dist/assets/photos/album/` 中同名的三个预览版本。文件名末尾的 112、360、1120 表示长边像素数。移除后重新构建，封面和相册会使用新的常规图片。
+
 ## 修改设计
 
 [设计说明](DESIGN.zh-CN.md)介绍了配色、字体、留白、内容层次和动效方法。src/style.css 提供基础样式与动效，src/controls.css 提供控件样式，最后加载的 src/editorial.css 提供字体和排版。逐项调整变量和组件，修改后检查手机、桌面、浅色与深色模式。

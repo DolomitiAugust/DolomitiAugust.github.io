@@ -20,6 +20,7 @@
       try {
         var dark = localStorage.getItem('portfolio-theme') === 'dark';
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (dark) document.getElementById('theme-color').content = '#191816';
       } catch (error) { /* private mode */ }
     })();
   </script>

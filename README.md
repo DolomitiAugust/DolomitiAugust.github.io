@@ -25,6 +25,8 @@ Optional skill illustrations also include Figma, Zotero, Manim, DaVinci Resolve 
 
 Gallery images live in dist/assets/photos/. Each image needs both name.webp and name-small.webp with the same framing and aspect ratio. The default cover is sample-01, and the avatar uses avatar.webp and avatar-small.webp. Update each title, caption, and alt text when replacing images, then rebuild. The supplied images are abstract placeholders.
 
+When replacing an image under a sample filename, also replace or remove its three previews in `dist/assets/photos/album/`. The filename suffixes 112, 360 and 1120 give the longest edge in pixels. If you remove them and rebuild, the cover and album use the new standard images.
+
 ## Adjust the design
 
 [DESIGN.md](DESIGN.md) explains the palette, typography, spacing, hierarchy, and motion. Base styles and motion live in src/style.css, controls in src/controls.css, and typography and layout refinements in src/editorial.css. Check desktop and mobile widths in light and dark themes after changing them.

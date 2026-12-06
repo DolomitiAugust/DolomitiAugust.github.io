@@ -578,7 +578,8 @@
     photoVisual.setAttribute('aria-label', thumbnail.alt);
     lightboxTitle.textContent = link.dataset.title || '';
     lightboxDescription.textContent = link.dataset.caption || '';
-    lightboxCount.textContent = triptych ? '' : String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
+    const position = String(activeIndex + 1).padStart(2, '0') + ' / ' + String(photoLinks.length).padStart(2, '0');
+    lightboxCount.textContent = triptych ? position + ' · ' + lightboxTitle.textContent : position;
 
     // A decoded photograph stays visible until the next photograph can paint.
     if (opening) previewImage.hidden = fullImage.hidden = true;
