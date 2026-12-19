@@ -39,7 +39,7 @@ const currentAge = () => {
   const birthdayPassed = today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
   return birthdayPassed ? age : age - 1;
 };
-const renderRuntimeText = value => String(value).replace(/\{age\}/g, String(currentAge()));
+const renderRuntimeText = value => String(value).replace(/\{age\}/g, () => String(currentAge()));
 const photoPath = (name, small = false) => {
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Invalid photo name: ${name}`);
   return `./assets/photos/${name}${small ? '-small' : ''}.webp`;
@@ -94,13 +94,16 @@ function heroSources(name) {
 
 const galleryOrder = data.gallery.map(item => item.image);
 
-// Translations follow image identity, never an independent positional index.
-function orderedGallery(items, language) {
+// The HTML owns order, image URLs and dimensions. Only the copy and crop vary.
+function galleryTranslations(items, language) {
   const byImage = new Map(items.map(item => [item.image, item]));
   if (items.length !== galleryOrder.length || byImage.size !== items.length || galleryOrder.some(name => !byImage.has(name))) {
     throw new Error(`Gallery images do not match the source: ${language}`);
   }
-  return galleryOrder.map(name => byImage.get(name));
+  return Object.fromEntries(galleryOrder.map(name => {
+    const { title, caption, alt, position } = byImage.get(name);
+    return [name, { title, caption, alt, position }];
+  }));
 }
 for (const key of ['github', 'linkedin', 'siteUrl']) {
   if (!/^https:\/\//.test(data[key])) throw new Error(`${key} should be an https URL`);
@@ -231,12 +234,12 @@ for (const [code, entry] of Object.entries(i18n.translations || {})) {
   if (content.research?.length !== data.research.length) throw new Error(`Incomplete research translation: ${code}`);
   translations[code] = {
     strings: entry.strings || {},
+    gallery: galleryTranslations(content.gallery || [], code),
     sections: {
       about: renderAbout(content.about || []),
       research: renderResearch(content.research, entry.strings),
       education: renderEducation(content.education || []),
-      hobbies: renderHobbies(content.hobbies || []),
-      gallery: renderGallery(orderedGallery(content.gallery || [], code))
+      hobbies: renderHobbies(content.hobbies || [])
     }
   };
 }

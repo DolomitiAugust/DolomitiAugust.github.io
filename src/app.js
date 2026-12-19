@@ -39,7 +39,7 @@
     const birthdayPassed = today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
     return birthdayPassed ? age : age - 1;
   }
-  const renderText = value => String(value).replace(/\{age\}/g, String(currentAge()));
+  const renderText = value => String(value).replace(/\{age\}/g, () => String(currentAge()));
 
   /* ---------------- header nav (mobile) ---------------- */
   const menuButton = document.querySelector('.menu-toggle');
@@ -340,12 +340,12 @@
         observer.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
-    selectors.forEach(([selector, delay]) => {
-      const element = document.querySelector(selector);
-      if (!element) return;
-      const rect = element.getBoundingClientRect();
-      // Never hide content already visible on load or reached by a deep link.
-      if (rect.top < window.innerHeight * 0.88) return;
+    // Measure all sections before changing any styles or starting transitions.
+    const cutoff = window.innerHeight * 0.88;
+    const pending = selectors
+      .map(([selector, delay]) => [document.querySelector(selector), delay])
+      .filter(([element]) => element && element.getBoundingClientRect().top >= cutoff);
+    pending.forEach(([element, delay]) => {
       element.style.setProperty('--reveal-delay', `${delay}ms`);
       element.classList.add('reveal-item', 'reveal-pending');
       observer.observe(element);
@@ -384,9 +384,25 @@
     photoCards.forEach((card, i) => { card.hidden = i >= initialCount && !galleryExpanded; });
   }
 
-  function bindGallery() {
+  function translatePhoto(card, { title = '', caption = '', alt = '', position = '' }) {
+    const link = card.querySelector('.photo-link');
+    const image = link.querySelector('img');
+    link.dataset.title = title;
+    link.dataset.caption = caption;
+    link.setAttribute('aria-label', title);
+    image.alt = alt;
+    image.style.objectPosition = position;
+    card.querySelector('.photo-title').textContent = title;
+    card.querySelector('.photo-caption').textContent = caption;
+  }
+
+  function bindGallery(gallery) {
     photoCards = [...document.querySelectorAll('.photo-card')];
     photoLinks = [...document.querySelectorAll('.photo-link')];
+    // Older payloads already contain translated markup in sections.gallery.
+    if (gallery) {
+      for (const card of photoCards) translatePhoto(card, gallery[card.dataset.photo]);
+    }
     triptych?.destroy();
     if (album && typeof createLifeTriptych === 'function' && photoLinks.length) {
       triptych = createLifeTriptych(album, photoLinks, {
@@ -687,8 +703,12 @@
     zoomPhoto(source);
   }
 
+  // Fallback links survive language changes. Attach each handler only once.
+  const boundPhotoLinks = new WeakSet();
   function bindPhotoLinks() {
     photoLinks.forEach((link, i) => {
+      if (boundPhotoLinks.has(link)) return;
+      boundPhotoLinks.add(link);
       bindPhotoIntent(link, link);
       link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -800,12 +820,28 @@
     langToggle.setAttribute('aria-expanded', 'false');
   }
 
-  function buildLangMenu() {
-    langMenu.innerHTML = languages.map(item => {
-      const attrs = ' data-code="' + item.code + '" lang="' + (item.lang || item.code) + '"';
-      const selected = item.code === currentCode() ? 'true' : 'false';
-      return '<button type="button" role="option" class="lang-option"' + attrs + ' aria-selected="' + selected + '" tabindex="' + (selected === 'true' ? '0' : '-1') + '"><bdi class="lang-option-label" dir="' + (item.dir || 'ltr') + '">' + item.label + '</bdi></button>';
-    }).join('');
+  const langOptions = languages.map(item => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.setAttribute('role', 'option');
+    option.className = 'lang-option';
+    option.dataset.code = item.code;
+    option.lang = item.lang || item.code;
+    const label = document.createElement('bdi');
+    label.className = 'lang-option-label';
+    label.dir = item.dir || 'ltr';
+    label.textContent = item.label;
+    option.append(label);
+    return option;
+  });
+  langMenu.replaceChildren(...langOptions);
+
+  function syncLangMenu() {
+    for (const option of langOptions) {
+      const selected = option.dataset.code === currentCode();
+      option.setAttribute('aria-selected', String(selected));
+      option.tabIndex = selected ? 0 : -1;
+    }
   }
 
   // Swap every node the template marked: plain strings, aria labels, and the
@@ -847,11 +883,11 @@
     if (dialog.open) dialog.close();
     closeMenu();
     closeLangMenu();
-    bindGallery();
+    bindGallery(entry.gallery);
     bindSkills();
     syncResearchDetails();
     observeScenes();
-    buildLangMenu();
+    syncLangMenu();
     renderThemeToggle();
     scheduleProgress();
     try { localStorage.setItem(STORAGE_KEY, code); } catch (error) { /* private mode */ }
@@ -881,12 +917,11 @@
     langMenu.hidden = false;
     langToggle.setAttribute('aria-expanded', 'true');
     closeMenu();
-    const options = [...langMenu.querySelectorAll('.lang-option')];
-    const selected = options.find(option => option.getAttribute('aria-selected') === 'true');
-    (selected || options[event.key === 'ArrowUp' ? options.length - 1 : 0])?.focus();
+    const selected = langOptions.find(option => option.getAttribute('aria-selected') === 'true');
+    (selected || langOptions[event.key === 'ArrowUp' ? langOptions.length - 1 : 0])?.focus();
   });
   langMenu.addEventListener('keydown', event => {
-    const options = [...langMenu.querySelectorAll('.lang-option')];
+    const options = langOptions;
     const current = options.indexOf(document.activeElement);
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
@@ -903,7 +938,12 @@
   langMenu.addEventListener('click', event => {
     const option = event.target.closest('.lang-option');
     if (!option) return;
-    applyLanguage(option.dataset.code);
+    if (option.dataset.code === currentCode()) {
+      closeLangMenu();
+      syncLangMenu();
+    } else {
+      applyLanguage(option.dataset.code);
+    }
     langToggle.focus();
   });
   document.addEventListener('click', event => { if (!langSwitch.contains(event.target)) closeLangMenu(); });
@@ -1038,7 +1078,6 @@
       if (saved && translations[saved]) initial = saved;
     } catch (error) { /* private mode */ }
   }
-  buildLangMenu();
   applyLanguage(initial || I18N.default);
   initReveals();
   headerController = createHeaderController();
